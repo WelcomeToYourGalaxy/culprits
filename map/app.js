@@ -16915,6 +16915,10 @@ const WASTEATLAS_ISO = { "HONG KONG SAR, CHINA": "HKG", "MACAO SAR, CHINA": "MAC
   "SAO TOME AND PRINCIPE": "STP", "TANZANIA": "TZA", "CONGO, REP.": "COG", "SYRIAN ARAB REPUBLIC": "SYR",
   "CONGO, DEM. REPUBLIC": "COD", "SWAZILAND": "SWZ", "ST. LUCIA": "LCA", "KYRGYZ REPUBLIC": "KGZ" };
 let wasteAtlasRead = null;
+// Round 230 (asked 23 December): Kosovo had no code on the map's country
+// shapes (-99), so no country row could shade it. Its shape is now XKX, the
+// code most sources use; these other spellings are read as XKX too.
+const KOSOVO_CODES = new Set(["KOS", "XKO", "RKS", "XK"]);
 async function countryTotalsFrom(cfg) {
   const tf = cfg.totalsFrom;
   // A copy written as the map's own country totals (round 84b).
@@ -16923,9 +16927,11 @@ async function countryTotalsFrom(cfg) {
     const j = await getJson(tf.url, 30000);
     if (!tf.field) return j;
     const out = {};
-    for (const [iso, r] of Object.entries(j || {})) {
+    for (const [iso0, r] of Object.entries(j || {})) {
+      // Round 230: Kosovo's shape is XKX; sources also write KOS, XKO or RKS.
+      const iso = KOSOVO_CODES.has(iso0) ? "XKX" : iso0;
       const v = Number(r && r[tf.field]);
-      if (Number.isFinite(v)) out[iso] = Object.assign({}, r, { value: v, unit: cfg.unit });
+      if (Number.isFinite(v) && !(iso in out && iso !== iso0)) out[iso] = Object.assign({}, r, { value: v, unit: cfg.unit });
     }
     return out;
   }
@@ -24281,6 +24287,11 @@ const OTHER_MAPS = {
       archiveUrl: "https://welcometoyourgalaxy.github.io/culprits-tiles-more/tiles/mining_polygons.pmtiles", polygonLayer: "mines", pointLayer: "mine_points",
       attribution: "Maus et al. 2022; OpenStreetMap contributors; merged by WU Vienna 2024 (ODbL)",
       note: "192,584 mine outlines: Maus et al.'s satellite-traced mining areas merged with OpenStreetMap's mines and quarries (Zenodo 7307210, ODbL), with the tree cover loss inside each from 2000 to 2019. Every mine as its own point from the world view, none merged (since 23 September); outlines from zoom 7." },
+    // Round 230 (asked 23 December, mining impact): the open stand-in for SNL.
+    { id: "mine_production", name: "Mines, smelters and refineries with what they produce and who owns them, 2000 to 2021 (Jasansky et al. 2023)", unit: "facilities", colour: "#6E5E52", keepColour: true, route: "geojsonlive", ready: true, lazy: true, buildScript: "mine_production",
+      files: [{ label: "Facilities", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/mining/production_points.geojson" }], nameFrom: ["name"],
+      attribution: "Jasansky, Lieber, Giljum and Maus 2023, Scientific Data 10: 52; Zenodo 7369478 (CC BY 4.0)",
+      note: "1,884 coal and metal mines, smelters and refineries placed from the open database of Jasansky and colleagues, gathered by hand from over 1,900 company reports: what each produced year by year from 2000 to 2021 (ore mined and processed, metal and coal output with grades and recovery), its owners and operators with their shares, reserves, mining waste and stripping ratios, capacity, processing, transport and exports, and the reports each figure rests on, linked. 529 more facilities the database places only by province or district are kept whole in mining/production_unplaced.json rather than guessed onto the map. Built once from the fixed release by culprits-tiles-more (scripts/mine_production.py), every table and field kept." },
     { id: "mine_features", name: "Mine features worldwide \u2014 pits, waste dumps, tailings dams and plant, traced one by one (Tang and Werner 2023)", unit: "mine features", colour: "#7A6A5E", route: "pmshapes", ready: true, lazy: true,
       archiveUrl: "https://welcometoyourgalaxy.github.io/culprits-tiles-more/tiles/mine_features.pmtiles", polygonLayer: "mine_features", pointLayer: "mine_feature_points",
       featureWord: "Mine feature", featureWords: "mine features",
@@ -24937,6 +24948,68 @@ const OTHER_MAPS = {
       linear: [0.2, 0.95], reverse: true,
       countryNote: "WJP Rule of Law Index, sub-factor 2.3 (government officials in the police and the military do not use public office for private gain): 1 means no such corruption found, 0 the most. Darker on the map: lower score, more corruption. Every edition's score and the country's rank are in the box.",
       note: "The World Justice Project's score for whether police and military officials use their office for private gain: taking bribes, demanding payments, or using their post for personal or family benefit (its Rule of Law Index, sub-factor 2.3), for 143 countries, every edition since 2014. WJP builds it from its questionnaire to lawyers and other practitioners in each country together with its poll of the public; it does not publish the two apart, and it scores the police and the military together. No source scores police corruption alone, worldwide, from experts or records. Darker means a lower score, more corruption. Copied daily from WJP's historical data file by culprits-tiles-more (scripts/wjp_police.py); WJP's terms of use for the data were not checked." },
+    // Round 230 (asked 23 December): police personnel, from UNODC's data portal.
+    { id: "police_personnel", name: "Police officers per 100,000 people, newest year, with prosecutors, judges and prison staff in each box (UNODC)", unit: "per 100,000 people", colour: "#1E6FA8", route: "country", ready: true, lazy: true, buildScript: "unodc_cj_personnel",
+      totalsFrom: { kind: "json", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/police/unodc_personnel.json", field: "police_per_100k" }, linear: [0, 600],
+      attribution: "UNODC Data Portal, Criminal Justice Personnel (data.unodc.org)",
+      countryNote: "UNODC: police personnel per 100,000 people, the newest year the country reports; every year's police, prosecution staff, judges and magistrates and prison staff, by sex, as counts and rates, are in the box.",
+      note: "How many police officers each country has for every 100,000 people, as governments report them to the UN Office on Drugs and Crime, newest year. The box gives every year since 2003 the country has reported and the rest of the criminal justice system's staff: prosecution staff, professional judges and magistrates, and prison staff, with the police and prison staff split by their work where reported (administration, prevention, detention, surveillance) and by sex. Parts of countries UNODC lists apart (England and Wales, Scotland, Northern Ireland; Iraq's Kurdistan Region) are in the whole country's box, which is shaded only from a national figure. Copied weekly from UNODC's portal by culprits-tiles-more (scripts/unodc_cj_personnel.py)." },
+    // Round 230 (asked 24 December): the Global Corruption Barometer beside WJP.
+    { id: "gcb_police_corrupt", name: "Share of people who think most or all police are corrupt, newest survey (Transparency International, Global Corruption Barometer)", unit: "%", colour: "#1E6FA8", route: "country", ready: true, lazy: true, buildScript: "qog_gcb_pei",
+      totalsFrom: { kind: "json", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/police/gcb.json", field: "gcb_pcpolmost" }, linear: [0, 100],
+      attribution: "Transparency International, Global Corruption Barometer; via the Quality of Government Institute's Standard Dataset",
+      countryNote: "Global Corruption Barometer: the share of people asked who said most or all police are involved in corruption, newest survey; every Barometer figure for the country, every year, is in the box.",
+      note: "A public opinion survey: the share of people in each country who told Transparency International's Global Corruption Barometer that most or all police are involved in corruption, from its newest survey of the country (editions 2003 to 2017). Each box also gives every other Barometer figure QoG carries for the country: the share who paid a bribe to the police and to other services in the past year, how corrupt people judge each institution, and whether they think corruption rose or fell. It is people's own view and experience, not an expert or records-based measure; the World Justice Project's row above combines experts with the public. Copied from the Quality of Government Institute's copy by culprits-tiles-more (scripts/qog_gcb_pei.py), every column and year kept." },
+    { id: "gcb_police_bribe", name: "Share of people who paid a bribe to the police in the past year, newest survey (Transparency International, Global Corruption Barometer)", unit: "%", colour: "#1E6FA8", route: "country", ready: true, lazy: true, buildScript: "qog_gcb_pei",
+      totalsFrom: { kind: "json", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/police/gcb.json", field: "police_bribe_pct" }, linear: [0, 60],
+      attribution: "Transparency International, Global Corruption Barometer; via the Quality of Government Institute's Standard Dataset",
+      countryNote: "Global Corruption Barometer: the share of people who said they or someone in their household paid a bribe to the police in the past 12 months, newest survey.",
+      note: "The share of people in each country who told the Global Corruption Barometer that they or someone in their household paid a bribe in any form to the police in the past 12 months, newest survey. People's own reports of what they paid. Copied from the Quality of Government Institute's copy by culprits-tiles-more (scripts/qog_gcb_pei.py), every column and year kept." },
+    // Round 230 (asked 23 December): Indigenous Peoples' lands threatened by
+    // industrial development. The paper's land map is withheld by its authors;
+    // their country results are public, so the rows are by country.
+    { id: "ipl_threat_share", name: "Share of each country's Indigenous Peoples' lands under high pressure from industrial development (Kennedy, Fariss et al. 2023)", unit: "%", colour: "#7A4E3A", route: "country", ready: true, lazy: true, buildScript: "indigenous_threat_kennedy",
+      totalsFrom: { kind: "json", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/indigenous/kennedy_countries.json", field: "percent_hdp" }, linear: [0, 100],
+      attribution: "Kennedy, Fariss et al. 2023, One Earth 6(8): 1032-1049; country table on Figshare (doi 10.6084/m9.figshare.23654292)",
+      countryNote: "Kennedy, Fariss et al. 2023: the share of the country's Indigenous Peoples' lands where expansion of farming, mining, oil and gas, renewable energy or cities is most likely, with the area under each and the main one. Darker: more of the lands under pressure.",
+      note: "How much of each country's Indigenous Peoples' lands lies where industrial development is most likely to spread: commercial farming and biofuels, mining, oil and gas, solar, wind and hydropower, and cities. Kennedy, Fariss and colleagues overlaid maps of where each industry could expand (Oakleaf et al. 2019; Zhou et al. 2019) on Indigenous Peoples' lands and found nearly 60% of those lands, 22.7 million km\u00b2 in 64 countries, under high pressure. Each box gives the country's Indigenous Peoples' lands in km\u00b2, the area under each industry and the main one. The authors' map of Indigenous Peoples' lands (Garnett et al. 2018, 87 countries) is not public: they withhold it because of its sensitivity, so the lands themselves cannot be drawn; these are the authors' own published results for each country. Copied monthly from their Figshare table by culprits-tiles-more (scripts/indigenous_threat_kennedy.py), every column kept." },
+    { id: "ipl_conversion_threat", name: "Threat to Indigenous Peoples' lands from industrial development, by country: intact land meeting high development pressure (Kennedy, Fariss et al. 2023)", unit: "(threat score, 0 to 1)", colour: "#7A4E3A", route: "country", ready: true, lazy: true, buildScript: "indigenous_threat_kennedy",
+      totalsFrom: { kind: "json", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/indigenous/kennedy_countries.json", field: "threat" }, linear: [0, 1],
+      attribution: "Kennedy, Fariss et al. 2023, One Earth 6(8): 1032-1049; country table on Figshare (doi 10.6084/m9.figshare.23654292)",
+      countryNote: "Kennedy, Fariss et al. 2023: the mean conversion threat over the country's Indigenous Peoples' lands, scaled 0 to 1, with its rank and class. Darker: more threatened.",
+      note: "The authors' conversion threat score for each country's Indigenous Peoples' lands. Each square kilometre was scored for how intact it still is (least modified by people scores highest) times how strong the pressure to develop it is, so the score is highest where land still in good condition faces the strongest pressure; the country's mean is scaled 0 to 1 and ranked. Each box also gives the rank and the authors' class (very low to very high). The authors' map of Indigenous Peoples' lands (Garnett et al. 2018, 87 countries) is not public: they withhold it because of its sensitivity, so the lands themselves cannot be drawn; these are the authors' own published results for each country. Copied monthly from their Figshare table by culprits-tiles-more (scripts/indigenous_threat_kennedy.py), every column kept." },
+    { id: "ipl_conversion_risk", name: "Risk that Indigenous Peoples' lands are converted by industrial development, by country: threat combined with weak rights, representation and funds (Kennedy, Fariss et al. 2023)", unit: "(risk score, 0 to 1)", colour: "#7A4E3A", route: "country", ready: true, lazy: true, buildScript: "indigenous_threat_kennedy",
+      totalsFrom: { kind: "json", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/indigenous/kennedy_countries.json", field: "risk" }, linear: [0, 1],
+      attribution: "Kennedy, Fariss et al. 2023, One Earth 6(8): 1032-1049; country table on Figshare (doi 10.6084/m9.figshare.23654292)",
+      countryNote: "Kennedy, Fariss et al. 2023: conversion risk, the threat score combined with the country's vulnerability (the inverse of its RRC Index), scaled 0 to 1, with rank and class. Darker: higher risk.",
+      note: "The authors' conversion risk for each country: the threat to its Indigenous Peoples' lands (the row above) combined with how vulnerable the country leaves them, measured by their RRC Index of rights (LandMark's legal security of Indigenous land, World Bank political stability), representation (World Bank control of corruption, WRI's environmental democracy index) and capital (the Human Development Index, AidData SDG investment). Only countries with mapped Indigenous Peoples' lands have a score. The authors' map of Indigenous Peoples' lands (Garnett et al. 2018, 87 countries) is not public: they withhold it because of its sensitivity, so the lands themselves cannot be drawn; these are the authors' own published results for each country. Copied monthly from their Figshare table by culprits-tiles-more (scripts/indigenous_threat_kennedy.py), every column kept." },
+    { id: "ipl_vulnerability", name: "How weakly each country protects Indigenous Peoples against industrial development: rights, representation and funds (RRC Index; Kennedy, Fariss et al. 2023)", unit: "(RRC Index, 0 to 1)", colour: "#7A4E3A", route: "country", ready: true, lazy: true, buildScript: "indigenous_threat_kennedy",
+      totalsFrom: { kind: "json", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/indigenous/kennedy_countries.json", field: "rrc" }, linear: [0, 1], reverse: true,
+      attribution: "Kennedy, Fariss et al. 2023, One Earth 6(8): 1032-1049; country table on Figshare (doi 10.6084/m9.figshare.23654292)",
+      countryNote: "Kennedy, Fariss et al. 2023, RRC Index: 1 is the strongest rights, representation and capital, 0 the weakest; darker is weaker. The three parts and the authors' vulnerability class for each are in the box.",
+      note: "The authors' RRC Index for 199 countries, whether or not their Indigenous Peoples' lands are mapped: the strength of Indigenous Peoples' rights to their lands (LandMark's legal security index, World Bank political stability), their representation in decisions (World Bank control of corruption, WRI's environmental democracy index) and the capital available to them (Human Development Index, AidData SDG investment). Darker is weaker, meaning more vulnerable to conversion. Each box gives the three parts and the authors' High, Moderate or Low vulnerability for each, the last three filled in with the rule written in the authors' own file. The authors' map of Indigenous Peoples' lands (Garnett et al. 2018, 87 countries) is not public: they withhold it because of its sensitivity, so the lands themselves cannot be drawn; these are the authors' own published results for each country. Copied monthly from their Figshare table by culprits-tiles-more (scripts/indigenous_threat_kennedy.py), every column kept." },
+    // Round 230 (asked 23 December): the Electoral Integrity Project's measure.
+    { id: "pei_integrity", name: "Integrity of each country's newest national election as experts judge it, 0 to 100 (Electoral Integrity Project, Perceptions of Electoral Integrity)", unit: "(index, 0 to 100)", colour: "#1E6FA8", route: "country", ready: true, lazy: true, buildScript: "qog_gcb_pei",
+      totalsFrom: { kind: "json", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/elections/pei.json", field: "pei_peii_1" }, linear: [20, 90], reverse: true,
+      attribution: "Electoral Integrity Project, Perceptions of Electoral Integrity; via the Quality of Government Institute's Standard Dataset",
+      countryNote: "PEI index, 0 to 100, from experts on each national election; darker is lower integrity. The year, the rating out of 10, the index type and any second or third election that year are in the box.",
+      note: "The Electoral Integrity Project's summary of how far each country's newest national election met international standards, from its surveys of experts on each election (the measure behind the Overall Electoral Integrity map in its reports), 0 to 100. Darker is lower integrity. Each box gives the year, the experts' overall rating out of 10, the index type from very low to very high, and every earlier election QoG carries. Copied from the Quality of Government Institute's copy by culprits-tiles-more (scripts/qog_gcb_pei.py); the Electoral Integrity Project's own files on Harvard Dataverse refused the download." },
+    // Round 230: deadly election violence, event by event (UCDP DECO).
+    { id: "election_deco", name: "Deadly election violence, each event, 1989 to 2017, sized by people killed (UCDP Deadly Electoral Conflict dataset)", unit: "events", colour: "#8A3A3A", keepColour: true, route: "geojsonlive", ready: true, lazy: true, buildScript: "deco_election_violence",
+      files: [{ label: "Events", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/elections/deco_events.geojson" }], nameFrom: ["name"], sizeBy: "people killed (best estimate)", sizeMax: 18,
+      attribution: "Uppsala Conflict Data Program, Deadly Electoral Conflict dataset (DECO) v1.0 (CC BY 4.0)",
+      note: "Every event in which at least one person was killed in violence tied to an election, 1989 to 2017, from the Uppsala Conflict Data Program's DECO: 4,233 events in UCDP's reports, from attacks on candidates, election workers and voters to clashes between supporters and killings by police at election protests. Dots are sized by UCDP's best estimate of the dead. Each box gives the dead by side and the civilians among them, the two sides and what kind of actor each was, whether each had ties to the government of the day, who started it, who was targeted, the reported purpose, which election, whether it was before, on or after polling day, how uncertain DECO's coders were that it was election-related, and the news reports it rests on. Six events DECO gives no place for are kept in elections/deco_unplaced.json. Copied monthly from UCDP by culprits-tiles-more (scripts/deco_election_violence.py), every event and field kept." },
+    // Round 230 (asked 23 December): public order spending, from the IMF.
+    { id: "public_order_spending", name: "Government spending on public order and safety (police, fire, courts, prisons), share of the economy, newest year (IMF Government Finance Statistics)", unit: "% of GDP", colour: "#1E6FA8", route: "country", ready: true, lazy: true, buildScript: "public_order_spending",
+      totalsFrom: { kind: "json", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/police/public_order_spending.json", field: "gdp_all" }, linear: [0, 3],
+      attribution: "IMF Government Finance Statistics, expenditure by function of government (COFOG), via DBnomics",
+      countryNote: "IMF, spending on public order and safety (COFOG 03) as a share of GDP, the newest year and widest level of government the country reports; every year, level and part (police, fire, courts, prisons) is in the box.",
+      note: "What each government spends on public order and safety, as a share of its economy: police, fire protection, law courts, prisons and the rest of the IMF's function 03. Countries report to the IMF either for all levels of government together or only for the central government, so each box says which level its figure covers; every level and year the IMF holds is listed below it, with the share of all government spending too. Copied weekly from DBnomics' copy of the IMF table by culprits-tiles-more (scripts/public_order_spending.py)." },
+    { id: "police_spending", name: "Government spending on police, share of the economy, newest year (IMF Government Finance Statistics)", unit: "% of GDP", colour: "#1E6FA8", route: "country", ready: true, lazy: true, buildScript: "public_order_spending",
+      totalsFrom: { kind: "json", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/police/public_order_spending.json", field: "police_gdp" }, linear: [0, 2],
+      attribution: "IMF Government Finance Statistics, expenditure by function of government (COFOG), via DBnomics",
+      countryNote: "IMF, spending on police services (COFOG 03.1) as a share of GDP, the newest year any level of government reports it; the box names the year and level.",
+      note: "What each government spends on police services alone (the IMF's function 03.1), as a share of its economy, for the countries that report police apart from the rest of public order and safety. The year and level of government are in each box, which can be older than the public order total. Copied weekly from DBnomics' copy of the IMF table by culprits-tiles-more (scripts/public_order_spending.py)." },
     { id: "wjp_discrimination", name: "Discrimination, country by country: how far people are treated unequally, latest year (World Justice Project Rule of Law Index, equal treatment and absence of discrimination)", unit: "(score out of 1)", colour: "#1E6FA8", route: "country", ready: true, lazy: true, buildScript: "wjp_discrimination",
       totalsFrom: { kind: "json", url: "https://welcometoyourgalaxy.github.io/culprits-tiles-more/discrimination/wjp.json", field: "score" },
       linear: [0.2, 0.9], reverse: true,
@@ -25595,6 +25668,11 @@ const OTHER_MAPS = {
     // exists, so these two are built from the public registers and open maps
     // that do give plant locations (culprits-tiles-more scripts/plastics.py),
     // every record kept and labelled with its source, none merged.
+    // Round 230 (asked 23 December): plastic on farmland; no worldwide mulch map exists.
+    { id: "plastic_farmland_de", name: "Plastic on Germany's farmland, 2020: mulch film and covers over crops, by hexagon (Fabrizi et al. 2024)", unit: "hexagons", colour: "#6A7A84", route: "shapes", ready: true, lazy: true, buildScript: "plastic_farmland_germany",
+      dataUrl: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/shapes/plastic_farmland_germany.geojson",
+      attribution: "Fabrizi, Fiener, Jagdhuber, Van Oost and Wilken 2024, Zenodo 10.5281/zenodo.14055244 (CC BY 4.0)",
+      note: "How much of Germany's farmland lay under plastic in 2020, from Sentinel-1 and Sentinel-2 images at 10 m, summed by the authors over 3,359 hexagons of about 11,600 ha: hectares of plastic-mulched farmland, of plastic covers above crops, and of plastic-free farmland. Across the country that is 103,055 ha mulched and 37,280 ha under covers. The share of each hexagon's farmland under plastic is worked out from the authors' own hectares. The authors published the grid twice, after masking out places they found to be false detections and before; both are in each box, and the menu shades either. No worldwide map of plastic mulch exists. Built once from the fixed release by culprits-tiles-more (scripts/plastic_farmland_germany.py)." },
     { id: "plastics_plants", name: "Plants making plastic and its building blocks, worldwide (built from EPA, the EU register, Climate TRACE, OpenStreetMap and Wikidata)", unit: "plants", colour: "#5E6070", route: "geojsonlive", ready: true, lazy: true, fixedName: true,
       files: [{ label: "Plastics plants", url: "https://welcometoyourgalaxy.github.io/culprits-tiles-more/plastics/plants.geojson" }],
       groupColours: { "Plastic resin and polymer plants": "#00AEEF", "Ethylene and propylene crackers (the building blocks of plastic)": "#14A8A0",
@@ -26597,6 +26675,19 @@ const SHORT_NAMES = {
   wjp_discrimination_change: "Discrimination worse or better since 2015 (World Justice Project)",
   wjp_discrimination_2022: "Discrimination, 2022, WJP's own map (World Justice Project)",
   wjp_police_corruption: "Police and military corruption, by country (World Justice Project)",
+  ipl_threat_share: "Indigenous lands under industrial pressure, by country (Kennedy et al.)",
+  ipl_conversion_threat: "Threat to Indigenous lands, by country (Kennedy et al.)",
+  ipl_conversion_risk: "Risk of Indigenous lands being converted, by country (Kennedy et al.)",
+  ipl_vulnerability: "Weak protection of Indigenous lands, by country (Kennedy et al.)",
+  election_deco: "Deadly election violence, each event (UCDP)",
+  public_order_spending: "Public order and safety spending, by country (IMF)",
+  police_spending: "Police spending, by country (IMF)",
+  police_personnel: "Police officers per 100,000 people (UNODC)",
+  gcb_police_corrupt: "Police thought corrupt, by country (Global Corruption Barometer)",
+  gcb_police_bribe: "Bribes paid to police, by country (Global Corruption Barometer)",
+  pei_integrity: "Election integrity, by country (Electoral Integrity Project)",
+  mine_production: "Mines with production and owners (Jasansky et al.)",
+  plastic_farmland_de: "Plastic on farmland, Germany (Fabrizi et al.)",
   slavery_convicted_world: "People convicted of trafficking, by country (UNODC)",
   slavery_detected_world: "Trafficking victims detected, by country (UNODC)",
   slavery_cbp_world: "Goods banned by US customs for forced labour (US CBP)",
@@ -27293,6 +27384,9 @@ const LAYER_KIND = {
   capture_all: ["human", "upstream"],
   wjp_discrimination_2022: ["human", "downstream"], boards_interlocks: ["human", "upstream"],
   wjp_police_corruption: ["human", "upstream"],
+  ipl_threat_share: ["human", "upstream"], ipl_conversion_threat: ["human", "upstream"], ipl_conversion_risk: ["human", "upstream"], ipl_vulnerability: ["human", "upstream"],
+  election_deco: ["human", "downstream"], public_order_spending: ["human", "upstream"], police_spending: ["human", "upstream"],
+  police_personnel: ["human", "upstream"], gcb_police_corrupt: ["human", "upstream"], gcb_police_bribe: ["human", "upstream"], pei_integrity: ["human", "upstream"], mine_production: ["insentient", "upstream"], plastic_farmland_de: ["insentient", "downstream"],
   homicide_rates: ["human", "downstream"], homicide_cases: ["human", "downstream"], homicide_colombia: ["human", "downstream"], homicide_wikidata: ["human", "downstream"],
   capture_countries: ["human", "upstream"], capture_share: ["human", "upstream"],
   capture_fara: ["human", "upstream"], capture_uk_sanctions: ["human", "upstream"], capture_debarments: ["human", "upstream"], capture_ipn_watched: ["human", "upstream"],
@@ -28015,6 +28109,19 @@ const LAYER_SITE = {
   paddd_areas: "https://www.padddtracker.org/",
   highseas_companies: "https://doi.org/10.1016/j.oneear.2020.11.017",
   wjp_police_corruption: "https://worldjusticeproject.org/rule-of-law-index/",
+  ipl_threat_share: "https://doi.org/10.6084/m9.figshare.23654292",
+  ipl_conversion_threat: "https://doi.org/10.1016/j.oneear.2023.07.006",
+  ipl_conversion_risk: "https://doi.org/10.1016/j.oneear.2023.07.006",
+  ipl_vulnerability: "https://doi.org/10.6084/m9.figshare.23654292",
+  election_deco: "https://ucdp.uu.se/downloads/#deco",
+  public_order_spending: "https://db.nomics.world/IMF/GFSCOFOG",
+  police_spending: "https://db.nomics.world/IMF/GFSCOFOG",
+  police_personnel: "https://data.unodc.org/datareport/cjs-personnel",
+  gcb_police_corrupt: "https://www.transparency.org/en/gcb",
+  gcb_police_bribe: "https://www.transparency.org/en/gcb",
+  pei_integrity: "https://www.electoralintegrityproject.com/",
+  mine_production: "https://doi.org/10.5281/zenodo.7369478",
+  plastic_farmland_de: "https://doi.org/10.5281/zenodo.14055244",
   fish_rivers: "https://doi.org/10.6084/m9.figshare.7688801",
   crops_spam: "https://www.mapspam.info/data/",
   crop_oilp: "https://www.mapspam.info/data/",
@@ -28516,6 +28623,19 @@ const NOT_LIVE = {
   paddd_areas: "A fixed release, copied once by culprits-tiles-more",
   highseas_companies: "Copied daily from the study's data by culprits-tiles-more, which places more companies each day until every address is looked up",
   wjp_police_corruption: "Copied daily from the World Justice Project's data file by culprits-tiles-more",
+  ipl_threat_share: "Copied monthly from the authors' table on Figshare by culprits-tiles-more",
+  ipl_conversion_threat: "Copied monthly from the authors' table on Figshare by culprits-tiles-more",
+  ipl_conversion_risk: "Copied monthly from the authors' table on Figshare by culprits-tiles-more",
+  ipl_vulnerability: "Copied monthly from the authors' table on Figshare by culprits-tiles-more",
+  election_deco: "Copied monthly from UCDP's download by culprits-tiles-more",
+  public_order_spending: "Copied weekly from the IMF table (DBnomics) by culprits-tiles-more",
+  police_spending: "Copied weekly from the IMF table (DBnomics) by culprits-tiles-more",
+  police_personnel: "Copied weekly from UNODC's data portal by culprits-tiles-more",
+  gcb_police_corrupt: "Copied from QoG's copy of the Global Corruption Barometer by culprits-tiles-more",
+  gcb_police_bribe: "Copied from QoG's copy of the Global Corruption Barometer by culprits-tiles-more",
+  pei_integrity: "Copied from QoG's copy of the Electoral Integrity Project's data by culprits-tiles-more",
+  mine_production: "A fixed release, copied once by culprits-tiles-more",
+  plastic_farmland_de: "A fixed release, copied once by culprits-tiles-more",
   fish_rivers: "Made from the free-flowing rivers data set by culprits-tiles-more",
   school_culprits: "Compiled for this map from the sources in each box",
   stock_exchanges: "Copied weekly from Wikipedia by culprits-tiles-more",
@@ -28743,6 +28863,8 @@ const PANEL_ORDER = [
   { h: 5, bundle: "landmark", colour: "#6A5E66" },
   { h: 4, t: "Indigenous and community rights" },
   { h: 5, bundle: "resrights", colour: "#5E6A66" },
+  // Round 230 (asked 23 December): the authors' country results; their land map is withheld.
+  { h: 4, t: "Industrial development threatening their lands" }, "ipl_threat_share", "ipl_conversion_threat", "ipl_conversion_risk", "ipl_vulnerability",
   { h: 4, t: "Quality of laws protecting their land" },
   // Round 119b (asked 30 September): the killings and attacks of Destruction >
   // Of individuals > Of humans here as well, the same layers.
@@ -28860,6 +28982,8 @@ const PANEL_ORDER = [
   // PIRG's page is out (round 81); the two built rows replace it.
   { h: 6, t: "Production" }, "plastics_plants", "vinyl_chloride_plants", "mymaps_chlorine", "arcgis_ym8xk", "arcgis_materialresearch",
   { h: 6, t: "Waste and dumping" }, "gpw_map", "seas_of_plastic", "coastal_cleanup",
+  // Round 230 (asked 23 December): plastic used on farmland.
+  { h: 6, t: "On farmland" }, "plastic_farmland_de",
   // Round 95b (asked 27 September): the World's Worst Plastic Polluters, where they are.
   { h: 6, t: "The companies behind it" }, "plastic_polluters",
   { h: 4, t: "Air pollution" },
@@ -28999,7 +29123,7 @@ const PANEL_ORDER = [
   // Round 123b (asked 2 October): the mines bundle split, each source its own
   // row; worldwide ones first (PANGAEA's mining areas lead, CATALOGUE_FIRST),
   // then those of a region or one country.
-  { h: 3, t: "Mining" }, "mines_global", "mine_features", "raisg_illegal_mining", "ocean_seabed_mining",
+  { h: 3, t: "Mining" }, "mines_global", "mine_features", "mine_production", "raisg_illegal_mining", "ocean_seabed_mining",
   // Round 112b (asked 29 September): who owns the food industry straight
   // under Meat and agriculture, above the land deals; its old heading under
   // Meat ("The culprits") is gone.
@@ -29199,7 +29323,7 @@ const PANEL_ORDER = [
   { h: 4, t: "Economic inequality within it" },
   { h: 5, t: "Wealth concentration" }, "site_wealth_atlas", "site_social_spheres", "largest_companies",
   { h: 5, t: "The stock market" }, "stock_exchanges", "troutwood_companies",
-  { h: 4, t: "Law enforcement" }, "bld_police", "wjp_police_corruption", "police_stations_latam", "gang_infiltration",
+  { h: 4, t: "Law enforcement" }, "bld_police", "wjp_police_corruption", "gcb_police_corrupt", "gcb_police_bribe", "police_personnel", "public_order_spending", "police_spending", "police_stations_latam", "gang_infiltration",
   { h: 4, t: "Courts and corrections" }, "bld_courts", "bld_prisons",
   { h: 4, t: "Discrimination" }, "wjp_discrimination_2022", "wjp_discrimination", "wjp_discrimination_change", "wba_gender_assessment", "wba_gender",
   { h: 4, t: "Human rights and work: companies scored" }, "wba_human_rights", "wba_social", "wba_just_transition",
@@ -29225,7 +29349,7 @@ const PANEL_ORDER = [
   // Asked 23 December: V-Dem again (it was taken out in round 107b), its
   // election questions first, then its indices.
   { h: 5, t: "Voter suppression" },
-  { h: 6, t: "Bought, intimidated and rigged elections" }, "election_vote_buying", "election_intimidation", "election_violence", "election_irregularities",
+  { h: 6, t: "Bought, intimidated and rigged elections" }, "election_vote_buying", "election_intimidation", "election_violence", "election_irregularities", "election_deco", "pei_integrity",
   { h: 6, t: "How democratic each country is" }, "vdem_liberal", "vdem_electoral", "vdem_participatory", "vdem_deliberative", "vdem_egalitarian", "vdem_expression", "vdem_rights", "vdem_civil", "vdem_regime",
   { h: 5, t: "Representation as presentation" },
   { h: 5, t: "For money-written-law" }, "law_atlas",

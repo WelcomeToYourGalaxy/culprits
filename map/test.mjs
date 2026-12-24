@@ -7965,6 +7965,30 @@ console.log("\nmore layers (asked 23 December): foreign bases, bought and rigged
   check("V-Dem's nine scores are back in the menu", ["vdem_liberal", "vdem_regime"].every((id) => o.includes(id) && under(id) === "How democratic each country is"));
   check("no title has code names or underscores", ids.every((id) => { const m = src.match(new RegExp(`\\{ id: "${id}", name: "([^"]*)"`)); return m && !/_/.test(m[1]) && /\([^)]+\)$/.test(m[1]); }));
 }
+console.log("\nround 230 (24 December): substitutes for the blocked sources, Indigenous lands by country, Kosovo shaded");
+{
+  const src = fs.readFileSync(path.join(HERE, "app.js"), "utf8");
+  const o = new Function(src.slice(src.indexOf("const PANEL_ORDER = ["), src.indexOf("const PANEL_REMOVED")) + "; return PANEL_ORDER;")();
+  const removed = src.slice(src.indexOf("const PANEL_REMOVED"), src.indexOf("const PANEL_REMOVED") + 6000);
+  const under = (id) => { for (let i = o.indexOf(id); i >= 0; i--) if (o[i] && o[i].t) return o[i].t; return ""; };
+  const ids = ["ipl_threat_share", "ipl_conversion_threat", "ipl_conversion_risk", "ipl_vulnerability", "election_deco", "pei_integrity",
+               "public_order_spending", "police_spending", "police_personnel", "gcb_police_corrupt", "gcb_police_bribe", "mine_production", "plastic_farmland_de"];
+  check("each new row is defined once, filed once, and not among the removed", ids.every((id) => (src.match(new RegExp(`\\{ id: "${id}"`, "g")) || []).length === 1 &&
+        o.filter((x) => x === id).length === 1 && !removed.includes(`"${id}"`)));
+  check("each is filed by subject", under("ipl_threat_share") === "Industrial development threatening their lands" && under("election_deco") === "Bought, intimidated and rigged elections" &&
+        under("pei_integrity") === "Bought, intimidated and rigged elections" && ["police_personnel", "gcb_police_corrupt", "public_order_spending"].every((id) => under(id) === "Law enforcement") &&
+        under("mine_production") === "Mining" && under("plastic_farmland_de") === "On farmland");
+  check("each is labelled by kind, linked to its source and marked as a copy", ids.every((id) => new RegExp(`\\b${id}: \\["(human|insentient|animal)", "(up|down)stream"\\]`).test(src) &&
+        new RegExp(`\\n  ${id}: "https://`).test(src) && new RegExp(`\\n  ${id}: "(Copied|A fixed release)`).test(src)));
+  check("no title has code names or underscores", ids.every((id) => { const m = src.match(new RegExp(`\\{ id: "${id}", name: "([^"]*)"`)); return m && !/_/.test(m[1]) && /\([^)]+\)$/.test(m[1]); }));
+  check("the Indigenous rows say the land map is withheld and the figures are the authors' own", (src.match(/withhold it because of its sensitivity/g) || []).length === 4);
+  check("lower scores shade darker where lower is worse", /elections\/pei\.json", field: "pei_peii_1" \}, linear: \[20, 90\], reverse: true/.test(src) &&
+        /kennedy_countries\.json", field: "rrc" \}, linear: \[0, 1\], reverse: true/.test(src));
+  check("deadly election violence is sized by the dead", /deco_events\.geojson" \}\], nameFrom: \["name"\], sizeBy: "people killed \(best estimate\)"/.test(src));
+  const b = JSON.parse(fs.readFileSync(path.join(HERE, "data", "boundaries.geojson"), "utf8"));
+  check("Kosovo has a code on the country shapes, and other spellings of it are read as that code",
+        b.features.some((f) => f.properties.name === "Kosovo" && f.properties.iso3 === "XKX") && /const KOSOVO_CODES = new Set\(\["KOS", "XKO", "RKS", "XK"\]\)/.test(src));
+}
 console.log("\nthe tiles data spread over several sites (24 December)");
 {
   const html = fs.readFileSync(path.join(HERE, "index.html"), "utf8");

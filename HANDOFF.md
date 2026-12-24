@@ -5,6 +5,52 @@ touches.
 
 ---
 
+## Round 230 (24 December)
+
+Needs round 229. app.js?v=1019. Asked 24 December: build the substitutes
+judged worth adding for the blocked or missing sources of 23 December, plus
+the Global Corruption Barometer and the regional plastic-mulch maps.
+
+- Indigenous Peoples' lands threatened by industrial development (Kennedy,
+  Fariss et al. 2023): the authors withhold their land map (Garnett et al.
+  2018) for its sensitivity, so no overlay can be built from their data;
+  their own country table on Figshare is public. Four country rows under
+  Invasion of humans > Industrial development threatening their lands
+  (share under high pressure, threat, risk, RRC vulnerability).
+  scripts/indigenous_threat_kennedy.py, monthly.
+- Deadly election violence, each event (UCDP DECO v1.0, 4,233 events,
+  sized by the dead; 6 with no place kept in elections/deco_unplaced.json).
+  scripts/deco_election_violence.py, monthly.
+- Electoral integrity (PEI index) and the Global Corruption Barometer
+  (police thought corrupt; bribes paid to police), from QoG's Standard
+  Dataset. QoG's server refused this chat and GitHub on 24 December;
+  scripts/qog_gcb_pei.py tries daily and the three rows say not built until
+  it answers. QoG's datafinder generator returned 500.
+- Public order and safety spending and police spending, % of GDP (IMF
+  COFOG via DBnomics): widest level of government for the newest year, every
+  level and year in the box. scripts/public_order_spending.py, weekly.
+- Police officers per 100,000 people (UNODC data portal, cjs-personnel,
+  counts and rates, every category and sex in the box).
+  scripts/unodc_cj_personnel.py, weekly. UNODC's wildlife seizures page was
+  down for maintenance on 24 December; not built.
+- Mines, smelters and refineries with production and owners (Jasansky et al.
+  2023, 1,884 placed; 529 without coordinates kept in
+  mining/production_unplaced.json). scripts/mine_production.py, built once.
+  Tang and Werner's polygons were already on the map (mine_features); Maus
+  v2 already in mines_global.
+- Plastic on Germany's farmland, 2020, by hexagon (Fabrizi et al. 2024; the
+  masked and unmasked grids both in each box). Plastics > On farmland.
+  scripts/plastic_farmland_germany.py, built once.
+- Not built yet: Northeast China plastic mulch (Figshare 30636665, 9 years
+  of 30 m rasters in one 15 MB 7z) and the worldwide greenhouse maps (Tong et
+  al. 2024, Zenodo 10907151, 2,673 GeoTIFFs at 3 m, 26.7 GB unzipped; and
+  Global-PCG-10): both need a raster tiling build.
+- Kosovo: its shape in map/data/boundaries.geojson now has iso3 XKX (was
+  -99); countryTotalsFrom reads KOS, XKO, RKS and XK as XKX.
+- Publish fix: WelcomeToYourGalaxy is a personal account, so shard repos are
+  made through /user/repos; a shard repo not made yet counts as empty.
+- Tests: 2025 passed, wire 108.
+
 ## Round 229 (24 December)
 
 Needs round 228. Tiles: .github/publish.py and .github/workflows/publish.yml.
