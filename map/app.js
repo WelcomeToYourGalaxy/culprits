@@ -28514,7 +28514,7 @@ const NOT_LIVE = {
   drought_risk: "A fixed release, copied once by culprits-tiles-more",
   paddd_events: "A fixed release, copied once by culprits-tiles-more",
   paddd_areas: "A fixed release, copied once by culprits-tiles-more",
-  highseas_companies: "A fixed release, copied once by culprits-tiles-more",
+  highseas_companies: "Rebuilt daily by culprits-tiles-more, placing more companies each day until every address is looked up",
   wjp_police_corruption: "Copied daily from the World Justice Project's data file by culprits-tiles-more",
   fish_rivers: "Made from the free-flowing rivers data set by culprits-tiles-more",
   school_culprits: "Compiled for this map from the sources in each box",
