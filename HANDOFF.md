@@ -5,6 +5,55 @@ touches.
 
 ---
 
+## Round 226 (23 December)
+
+Pushed straight to main. Tiles: culprits-tiles-more commits 0f94c99 and
+d5cfacf (five new scripts and what they made). app.js?v=1014.
+
+- Owner, 23 December: add more layers, the best worldwide ones findable, on
+  environmental crime (poaching, timber, wildlife), plastic in farming,
+  threats to pollinators, mining impact (SNL; the JRC's WAD3 Land Productivity
+  Dynamics), water shortage, PADDDtracker, vote buying and other election
+  violence, Indigenous lands threatened by industrial development, UCDP,
+  World BEYOND War's foreign bases, police numbers and public order spending,
+  illicit financial flows (UNCTAD), the Electoral Integrity Project's map,
+  police corruption, the owner's sex offender registers map, V-Dem, and the
+  companies behind high seas fishing (Carmine et al., One Earth).
+- Thirteen new rows, all the map's own copies:
+  highseas_companies (country; tiles highseas_companies.py; Carmine et al.
+  2020 from Mendeley, CC BY 4.0, saved under highseas/source; 77 countries,
+  1,295 companies, each country's box lists its companies ranked);
+  foreign_bases_open, foreign_bases_closed (geojsonlive; tiles
+  foreign_bases.py; 1,232 open and 2,289 closed, World BEYOND War's own
+  files, no licence stated, permission to be asked);
+  election_vote_buying, election_intimidation, election_violence,
+  election_irregularities (country; tiles elections_vdem.py; V-Dem Core v16,
+  the _osp figures, each country's newest coded election; 173 countries);
+  illicit_flows_official (country; tiles illicit_flows.py; SDG 16.4.1 from
+  the UN SDG API; ten countries, which is all there is);
+  water_stress_now, water_stress_2050, drought_risk (country; tiles
+  aqueduct_rankings.py; Aqueduct 4.0 country rankings; 164 countries);
+  paddd_events, paddd_areas (the files nonhuman_paddd.py already makes, as
+  rows of their own under Protected areas).
+- V-Dem's nine rows (taken out in round 107b) are back in the menu, under
+  Voter suppression > How democratic each country is; the four election rows
+  sit beside them under Bought, intimidated and rigged elections. The threat
+  index stays out.
+- Already on the map, so not added again: UCDP (mil_conflicts and the
+  ethnic-conflict rows), the sex offender registers map (rape_registries),
+  the Global Organized Crime Index's flora, fauna and resource crimes, the
+  Environmental Crime Tracker, mines (Maus et al., Tang and Werner).
+- Not added, and why (the owner's list): the sandbox could not reach
+  Dataverse (PEI: 403 from a runner too) or Zenodo
+  (greenhouses, Indigenous lands), so scripts/asked_1223_probe.py reads them
+  from a runner into probe/asked_1223.json; UNODC's data portal (wildlife
+  seizures, police personnel) was down for maintenance; the JRC's servers
+  (WAD3 land productivity) are down until 4 January; SNL Metals & Mining is
+  a paid S&P database. Kosovo has no code on the map's country shapes
+  (iso3 -99), so country rows cannot shade it.
+- Tests: four older checks updated (Water scarcity's order; the threat index
+  and V-Dem checks), one block added. 2014 passed; wire 108 passed.
+
 ## Round cap1w (19 October)
 
 From the separate "w" chat (the Wars, militaries and weapons standalone

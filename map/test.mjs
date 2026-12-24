@@ -4061,7 +4061,7 @@ AAAAAAAAAAAA AAAAAAAAAAAAAAAA | NNNN |    A    | YYYY-MM-DD HH:MM | EEEEEEEE | N
         !at("Soy traded under zero deforestation commitments (%) \u2014 Paraguay (Trase) X").some((x) => x.startsWith(N2O)));
   check("fertilizer is under Climate only", same("Fertilizer use x", [N2O + " > Emissions"]) && !/\{ h: 5, t: "Farm inputs" \}/.test(src));
   check("Aqueduct's layers are under Water scarcity (round 93b: the farmland one is the map's own copy)", same("Water risk for crops, baseline 2020 (WRI Aqueduct) aqueduct_crop_baseline_2020", [lib.CATALOGUE_TAKEN_OUT]) &&
-        /\{ h: 3, t: "Water scarcity" \}, "jrc_water", "aqueduct_proj",/.test(src) &&   // round 123b: the farmland one out
+        /\{ h: 3, t: "Water scarcity" \}, "jrc_water", "water_stress_now", "water_stress_2050", "drought_risk", "aqueduct_proj",/.test(src) &&   // round 123b: the farmland one out; 23 December: Aqueduct 4.0's country scores first
         /\{ h: 3, t: "Water scarcity" \}/.test(src));
   check("plantation rows for Indonesia and its neighbours are one row with sublayers; worldwide ones stay beside it",
         same("Established plantations \u2014 Merauke plantation_established_merauke", [lib.IN(lib.AG + " > Plantations", "idnplant")]) &&   // round 145b: Plantations its own heading
@@ -5729,11 +5729,11 @@ console.log("\nround 105b (28 September): threat index, V-Dem, Troutwood's compa
 {
   const src = fs.readFileSync(path.join(HERE, "app.js"), "utf8");
   const order = new Function(src.slice(src.indexOf("const PANEL_ORDER = ["), src.indexOf("const PANEL_REMOVED")) + "; return PANEL_ORDER;")();
-  check("where the threat is greatest: taken out in round 107b", /"threat_overall", "threat_destruction", "threat_suppression", "threat_crime", "vdem_liberal"/.test(src) || 
+  check("where the threat is greatest: taken out in round 107b", /"threat_overall", "threat_destruction", "threat_suppression", "threat_crime",\n/.test(src.slice(src.indexOf("const PANEL_REMOVED"))) || 
         order[1] && order[1].t === "Where the threat is greatest" && ["threat_overall", "threat_destruction", "threat_suppression", "threat_crime"].every((id, i) => order[2 + i] === id) &&
         (src.match(/culprits-tiles-more\/threat\/index\.json", field: "(overall|destruction|suppression|crime)" \}, linear: \[0, 1\]/g) || []).length === 4);
-  check("V-Dem's scores: taken out in round 107b", /"vdem_civil", "vdem_regime",/.test(src.slice(src.indexOf("const PANEL_REMOVED"))) || 
-        /\{ h: 5, t: "How democratic each country is \(V-Dem\)" \}, "vdem_liberal",/.test(src) && /id: "vdem_liberal"[^\n]*route: "owidgrapher"/.test(src) && /slug: "liberal-democracy-index",/.test(src));
+  check("V-Dem's scores: taken out in round 107b, back on 23 December when V-Dem was asked for again", !/vdem_/.test(src.slice(src.indexOf("const PANEL_REMOVED"), src.indexOf("const PANEL_REMOVED") + 6000)) &&
+        /\{ h: 6, t: "How democratic each country is" \}, "vdem_liberal",/.test(src) && /id: "vdem_liberal"[^\n]*route: "owidgrapher"/.test(src) && /slug: "liberal-democracy-index",/.test(src));
   check("Troutwood's companies and Wreckers of the Earth worldwide are the map's own rows; the rows that only showed other sites' pages are out",
         /"stock_exchanges", "troutwood_companies",/.test(src) && /\{ h: 4, bundle: "wreckers", colour: "#7A1F3D" \}, "wreckers_umap", "wreckers_world",/.test(src) &&
         /"cfr_tracker", "tableau_zsf", "troutwood", "site_banking_dynasties_charts",/.test(src.slice(src.indexOf("const PANEL_REMOVED"))) &&
@@ -5782,7 +5782,7 @@ console.log("\nround 106b (28 September): the View and 3D terrain boxes, Turn on
 console.log("\nround 107b (28 September): threat index and V-Dem out, the Pastoral Land Commission's tables, fires in South America");
 {
   const src = fs.readFileSync(path.join(HERE, "app.js"), "utf8");
-  check("the threat index and V-Dem rows are out of the menu, and no AI rows", /\/\/ Round 107b \(asked 28 September\): the threat index and V-Dem rows are not wanted\.\n  "threat_overall",[^\n]*"vdem_regime",/.test(src) &&
+  check("the threat index is out of the menu, and no AI rows", /\/\/ Round 107b \(asked 28 September\): the threat index is not wanted\.[^\n]*\n[^\n]*\n  "threat_overall", "threat_destruction", "threat_suppression", "threat_crime",\n/.test(src) &&
         !/\{ h: 1, t: "Where the threat is greatest" \}/.test(src) && !/ai_threat/.test(src));
   check("the Pastoral Land Commission's case tables and INPE's 2023 fires are rows",
         /"attacks_cpt_areas", "attacks_public_agencies", "attacks_cpt_land",/.test(src) && /"attacks_slave_labour_states", "attacks_cpt_slave_cases", "attacks_cpt_overexploitation",/.test(src) && /"ejatlas_water", "attacks_cpt_water",/.test(src) &&
@@ -7942,6 +7942,27 @@ console.log("\nhomicide, fifth patch (17 October): Homicide worldwide one layer 
   const kr = src.slice(src.indexOf('{ id: "homicide_worldwide"'), src.indexOf('{ id: "homicide_worldwide"') + 3500);
   check("the killings row no longer holds the groups", !/gang territories of the three/.test(kr) && /their own row/.test(kr));
   check("stand your ground worldwide", !/nine other jurisdictions/.test(src.slice(src.indexOf('{ id: "stand_your_ground"'), src.indexOf('{ id: "stand_your_ground"') + 400)));
+}
+console.log("\nmore layers (asked 23 December): foreign bases, bought and rigged elections, illicit money, water stress by country, protected areas undone");
+{
+  const src = fs.readFileSync(path.join(HERE, "app.js"), "utf8");
+  const o = new Function(src.slice(src.indexOf("const PANEL_ORDER = ["), src.indexOf("const PANEL_REMOVED")) + "; return PANEL_ORDER;")();
+  const removed = src.slice(src.indexOf("const PANEL_REMOVED"), src.indexOf("const PANEL_REMOVED") + 6000);
+  const under = (id) => { for (let i = o.indexOf(id); i >= 0; i--) if (o[i] && o[i].t) return o[i].t; return ""; };
+  const ids = ["foreign_bases_open", "foreign_bases_closed", "election_vote_buying", "election_intimidation", "election_violence", "election_irregularities",
+               "illicit_flows_official", "water_stress_now", "water_stress_2050", "drought_risk", "paddd_events", "paddd_areas", "highseas_companies"];
+  check("each new row is defined once, filed once, and not among the removed", ids.every((id) => (src.match(new RegExp(`\\{ id: "${id}"`, "g")) || []).length === 1 &&
+        o.filter((x) => x === id).length === 1 && !removed.includes(`"${id}"`)));
+  check("each is filed by subject", under("foreign_bases_open") === "Bases, airfields, ports and ranges" && under("election_vote_buying") === "Bought, intimidated and rigged elections" &&
+        under("illicit_flows_official") === "Banks and monetary power" && under("water_stress_now") === "Water scarcity" && under("paddd_areas") === "Protected areas" && under("highseas_companies") === "Wild-caught fish");
+  check("no heading carries the source's name", o.filter((x) => x && x.t).every((x) => !/V-Dem|Aqueduct|World BEYOND War|PADDD/i.test(x.t)));
+  check("the election rows shade darker the worse the answer, on V-Dem's own 0 to 4 scale",
+        ["votbuy", "intim", "peace", "irreg"].every((f) => src.includes(`culprits-tiles-more/elections/vdem.json", field: "${f}" }, linear: [0, 4], reverse: true`)));
+  check("the bases are read from the map's own copy, open and closed apart", /military\/foreign_bases_open\.geojson/.test(src) && /military\/foreign_bases_closed\.geojson/.test(src));
+  check("each is labelled by kind, linked to its source and marked as a copy", ids.every((id) => new RegExp(`\\b${id}: \\["(human|insentient|animal)", "(up|down)stream"\\]`).test(src) &&
+        new RegExp(`\\n  ${id}: "https://`).test(src) && new RegExp(`\\n  ${id}: "(Copied|A fixed release)`).test(src)));
+  check("V-Dem's nine scores are back in the menu", ["vdem_liberal", "vdem_regime"].every((id) => o.includes(id) && under(id) === "How democratic each country is"));
+  check("no title has code names or underscores", ids.every((id) => { const m = src.match(new RegExp(`\\{ id: "${id}", name: "([^"]*)"`)); return m && !/_/.test(m[1]) && /\([^)]+\)$/.test(m[1]); }));
 }
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);
