@@ -5,6 +5,32 @@ touches.
 
 ---
 
+## Round 228 (24 December)
+
+Needs round 227. Tiles: culprits-tiles-more 436e5a3. app.js?v=1016.
+
+- Owner, 24 December: the fishing companies should be geocoded, not country
+  shading; police corruption from the most comprehensive source, preferring
+  measures not built on public opinion; V-Dem restored was right; the tiles
+  site's size should be fixed permanently (decision pending, see the
+  project doc); email World BEYOND War unless the military map already has
+  the bases (it does not: 110 of the 1,232 open bases have a foreign-marked
+  base within 5 km on it).
+- highseas_companies is now a geojsonlive row of points
+  (highseas/companies_points.geojson): one per company and registered owner
+  address (gfw_owner_address in the paper's vessel table; 1,488 addresses
+  for 2,519 vessels). Addresses are found with Nominatim at 1 a second by
+  scripts/lib/highseas_geocode.py, cached in highseas/geocode_cache.json,
+  largest companies first, 140 minutes a run; the first full pass needs two
+  runs. Each point says how closely it was placed. 1,065 vessels have no
+  address and are counted, not drawn.
+- New row option sizeBy (and sizeMax) for geojsonlive rows: a dot's area
+  grows with the named field (livePlacesToSitemap sets r).
+- wjp_police_corruption (country; tiles wjp_police.py, a copy of
+  wjp_discrimination.py on WJP sub-factor 2.3, police and military together;
+  143 countries). Under Law enforcement, after police stations.
+- Tests: 2015 passed; wire 108 passed.
+
 ## Round 227 (23 December)
 
 Needs round 226. No tiles patch. app.js?v=1015.

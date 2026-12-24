@@ -4760,6 +4760,10 @@ function filterByTokens(cfg, items) {
 function livePlacesToSitemap(cfg, items) {
   const groups = new Map();
   const features = [], boxes = {};
+  // 24 December (cfg.sizeBy): a dot's area grows with its figure, from 3 px
+  // across for the least to cfg.sizeMax (default 18) for the largest.
+  const vmax = cfg.sizeBy ? Math.max(0, ...items.map((it) => it._v || 0)) : 0;
+  const sized = (it) => (vmax > 0 && it._v != null ? { r: +(3 + ((cfg.sizeMax || 18) - 3) * Math.sqrt(Math.max(0, it._v) / vmax)).toFixed(2) } : {});
   for (const it of items) {
     if (!it.geometry) continue;
     const g = it.group || "";
@@ -4768,7 +4772,7 @@ function livePlacesToSitemap(cfg, items) {
     features.push({ type: "Feature", geometry: it.geometry,
       properties: { k: it.key, p: 1, t: it.name ? 1 : 0, n: it.name || "", c, ...(yearFromOf(cfg) ? { y: it.y != null ? it.y : -9999 } : {}),
                     f: (g ? `|g:${g}|` : "") + (it.fb || ""), ...(it.hollow ? { o: 0.15, s: it.colour, w: 1.8 } : {}),
-                    ...(it.pc ? Object.fromEntries(it.pc.map((pc, j) => [`pc${j}`, pc])) : {}) } });
+                    ...(it.pc ? Object.fromEntries(it.pc.map((pc, j) => [`pc${j}`, pc])) : {}), ...sized(it) } });
     if (!boxes[it.key]) boxes[it.key] = { h: it.h, t: it.name ? `<b>${escapeHtml(it.name)}</b>` : "", o: { maxWidth: 340, maxHeight: 420 } };
   }
   const filters = (groups.size > 1
@@ -7280,6 +7284,8 @@ async function readGeojsonFiles(cfg) {
       items.push({ geometry: ft.geometry, key: `${f.label}:${i}`, name: String(name), group: p.group != null ? String(p.group) : f.label,
         y: yearFromOf(cfg) ? yearOf(p, yearFromOf(cfg)) : undefined,
         _p: cfg.colourBy ? p : null,
+        // 24 December: a row may size its dots by one of its figures (cfg.sizeBy).
+        _v: cfg.sizeBy && Number.isFinite(Number(p[cfg.sizeBy])) ? Number(p[cfg.sizeBy]) : undefined,
         _pc: p,
         // A copy that carries its source's own box (_html) shows that; otherwise every field.
         h: p._html ? boxOpen + p._html + `</div>`
@@ -24555,11 +24561,10 @@ const OTHER_MAPS = {
       archiveUrl: "https://welcometoyourgalaxy.github.io/culprits-tiles-more/nonhuman/paddd_areas.pmtiles", sourceLayer: "paddd_areas", edge: "#0E2F66", fillOpacity: 0.45, stateSay: "areas \u00b7 from the map's own copy", nameFrom: ["allnames", "primarynam"],
       attribution: "Conservation International and WWF, PADDDtracker Data Release 2.1 (CC BY-NC-ND 4.0 by its ReadMe)",
       note: "The 3,500 outlines PADDDtracker gives of protected land that a legal change downgraded, downsized or degazetted, enacted or proposed; every field of the record is in the box. The same copy the Invasion of non-humans row draws, here as a row of its own; made by culprits-tiles-more (scripts/nonhuman_paddd.py) from the fixed release 2.1." },
-    { id: "highseas_companies", name: "Companies fishing the high seas: hours fished in 2018, by the country of the company behind each vessel (Carmine et al. 2020)", unit: "hours of fishing on the high seas, 2018", colour: "#1E6FA8", route: "country", ready: true, lazy: true, buildScript: "highseas_companies",
-      totalsFrom: { kind: "json", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/highseas/companies.json", field: "hours" },
-      attribution: "Carmine et al. 2020, One Earth 3(6); data on Mendeley Data (CC BY 4.0); fishing hours from Global Fishing Watch",
-      countryNote: "Every company of this country found behind a high seas fishing vessel, largest first, with its rank among all 1,295",
-      note: "Who is the high seas fishing industry? Carmine and colleagues traced the 3,584 fishing vessels that Global Fishing Watch saw working the high seas in 2018 to their owners and the companies behind them, and named a company for 2,565 of them. Each country is shaded by the hours its companies' vessels fished on the high seas; its box lists every company, ranked among all 1,295, with its vessels, hours and gear. The hundred largest companies did 35% of the fishing. The companies have no addresses in the data, so they are drawn by country, not as points; a company filed under two countries is listed under both; vessels with no company found are a line under the flag they fly. A fixed release, made once by culprits-tiles-more (scripts/highseas_companies.py); the full ranked list with every vessel is highseas/companies_list.json there." },
+    { id: "highseas_companies", name: "Companies fishing the high seas, at the addresses of the owners of their vessels, sized by hours fished in 2018 (Carmine et al. 2020)", unit: "places", colour: "#2F6E9E", keepColour: true, route: "geojsonlive", ready: true, lazy: true, buildScript: "highseas_companies",
+      files: [{ label: "Companies", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/highseas/companies_points.geojson" }], nameFrom: ["name"], sizeBy: "hours", sizeMax: 22, groupLabel: "Who",
+      attribution: "Carmine et al. 2020, One Earth 3(6); data on Mendeley Data (CC BY 4.0); fishing hours and owner addresses from Global Fishing Watch; placed with OpenStreetMap Nominatim (ODbL)",
+      note: "Who is the high seas fishing industry? Carmine and colleagues traced the 3,584 fishing vessels Global Fishing Watch saw working the high seas in 2018 to their owners and the companies behind them, naming a company for 2,565 of them; the hundred largest companies did 35% of the fishing. Each point is a company at the registered address of the owner of some of its vessels, so a company whose vessels are held by owners in three places has three points, each naming the owner there. Dots are sized by the hours those vessels fished on the high seas. Each box gives the address as written, how closely it was placed (street, district, town, postcode area or province), the vessels, gear and flags, the company's rank and totals, and the study's sources. Vessels whose owner had no published address (1,065) are not drawn; they are counted in their company's boxes. Addresses are looked up in OpenStreetMap a second at a time, largest companies first, so the map fills in over the first two days. Made daily by culprits-tiles-more (scripts/highseas_companies.py); the full ranked list is highseas/companies_list.json there." },
     { id: "fish_basins", name: "Freshwater fish species in each river basin: native, introduced and found in that basin alone (Tedesco et al. 2017)", unit: "river basins", colour: "#1E6FA8", keepColour: true, route: "pmchoose", ready: true, lazy: true,
       archiveUrl: "https://welcometoyourgalaxy.github.io/culprits-tiles-more/tiles/fish_basins.pmtiles", sourceLayer: "basins", mode: "numbers", defaults: ["native_species"],
       attribution: "Tedesco et al. 2017, Scientific Data 4, 170141 (CC0)",
@@ -24927,6 +24932,11 @@ const OTHER_MAPS = {
     // Round 117b (asked 30 September): the World Justice Project's map of
     // discrimination redrawn from its own scores (culprits-tiles-more
     // scripts/wjp_discrimination.py reads WJP's historical data file).
+    { id: "wjp_police_corruption", name: "Police and military officials using their office for private gain, country by country, latest year (World Justice Project Rule of Law Index)", unit: "(score out of 1)", colour: "#1E6FA8", route: "country", ready: true, lazy: true, buildScript: "wjp_police",
+      totalsFrom: { kind: "json", url: "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/police/wjp_police.json", field: "score" },
+      linear: [0.2, 0.95], reverse: true,
+      countryNote: "WJP Rule of Law Index, sub-factor 2.3 (government officials in the police and the military do not use public office for private gain): 1 means no such corruption found, 0 the most. Darker on the map: lower score, more corruption. Every edition's score and the country's rank are in the box.",
+      note: "The World Justice Project's score for whether police and military officials use their office for private gain: taking bribes, demanding payments, or using their post for personal or family benefit (its Rule of Law Index, sub-factor 2.3), for 143 countries, every edition since 2014. WJP builds it from its questionnaire to lawyers and other practitioners in each country together with its poll of the public; it does not publish the two apart, and it scores the police and the military together. No source scores police corruption alone, worldwide, from experts or records. Darker means a lower score, more corruption. Copied daily from WJP's historical data file by culprits-tiles-more (scripts/wjp_police.py); WJP's terms of use for the data were not checked." },
     { id: "wjp_discrimination", name: "Discrimination, country by country: how far people are treated unequally, latest year (World Justice Project Rule of Law Index, equal treatment and absence of discrimination)", unit: "(score out of 1)", colour: "#1E6FA8", route: "country", ready: true, lazy: true, buildScript: "wjp_discrimination",
       totalsFrom: { kind: "json", url: "https://welcometoyourgalaxy.github.io/culprits-tiles-more/discrimination/wjp.json", field: "score" },
       linear: [0.2, 0.9], reverse: true,
@@ -26586,6 +26596,7 @@ const SHORT_NAMES = {
   wjp_discrimination: "Discrimination, by country, latest year (World Justice Project)",
   wjp_discrimination_change: "Discrimination worse or better since 2015 (World Justice Project)",
   wjp_discrimination_2022: "Discrimination, 2022, WJP's own map (World Justice Project)",
+  wjp_police_corruption: "Police and military corruption, by country (World Justice Project)",
   slavery_convicted_world: "People convicted of trafficking, by country (UNODC)",
   slavery_detected_world: "Trafficking victims detected, by country (UNODC)",
   slavery_cbp_world: "Goods banned by US customs for forced labour (US CBP)",
@@ -27281,6 +27292,7 @@ const LAYER_KIND = {
   capture_cases: ["human", "upstream"],
   capture_all: ["human", "upstream"],
   wjp_discrimination_2022: ["human", "downstream"], boards_interlocks: ["human", "upstream"],
+  wjp_police_corruption: ["human", "upstream"],
   homicide_rates: ["human", "downstream"], homicide_cases: ["human", "downstream"], homicide_colombia: ["human", "downstream"], homicide_wikidata: ["human", "downstream"],
   capture_countries: ["human", "upstream"], capture_share: ["human", "upstream"],
   capture_fara: ["human", "upstream"], capture_uk_sanctions: ["human", "upstream"], capture_debarments: ["human", "upstream"], capture_ipn_watched: ["human", "upstream"],
@@ -28002,6 +28014,7 @@ const LAYER_SITE = {
   paddd_events: "https://www.padddtracker.org/",
   paddd_areas: "https://www.padddtracker.org/",
   highseas_companies: "https://doi.org/10.1016/j.oneear.2020.11.017",
+  wjp_police_corruption: "https://worldjusticeproject.org/rule-of-law-index/",
   fish_rivers: "https://doi.org/10.6084/m9.figshare.7688801",
   crops_spam: "https://www.mapspam.info/data/",
   crop_oilp: "https://www.mapspam.info/data/",
@@ -28502,6 +28515,7 @@ const NOT_LIVE = {
   paddd_events: "A fixed release, copied once by culprits-tiles-more",
   paddd_areas: "A fixed release, copied once by culprits-tiles-more",
   highseas_companies: "A fixed release, copied once by culprits-tiles-more",
+  wjp_police_corruption: "Copied daily from the World Justice Project's data file by culprits-tiles-more",
   fish_rivers: "Made from the free-flowing rivers data set by culprits-tiles-more",
   school_culprits: "Compiled for this map from the sources in each box",
   stock_exchanges: "Copied weekly from Wikipedia by culprits-tiles-more",
@@ -29185,7 +29199,7 @@ const PANEL_ORDER = [
   { h: 4, t: "Economic inequality within it" },
   { h: 5, t: "Wealth concentration" }, "site_wealth_atlas", "site_social_spheres", "largest_companies",
   { h: 5, t: "The stock market" }, "stock_exchanges", "troutwood_companies",
-  { h: 4, t: "Law enforcement" }, "bld_police", "police_stations_latam", "gang_infiltration",
+  { h: 4, t: "Law enforcement" }, "bld_police", "wjp_police_corruption", "police_stations_latam", "gang_infiltration",
   { h: 4, t: "Courts and corrections" }, "bld_courts", "bld_prisons",
   { h: 4, t: "Discrimination" }, "wjp_discrimination_2022", "wjp_discrimination", "wjp_discrimination_change", "wba_gender_assessment", "wba_gender",
   { h: 4, t: "Human rights and work: companies scored" }, "wba_human_rights", "wba_social", "wba_just_transition",

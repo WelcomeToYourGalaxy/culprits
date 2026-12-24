@@ -7950,14 +7950,15 @@ console.log("\nmore layers (asked 23 December): foreign bases, bought and rigged
   const removed = src.slice(src.indexOf("const PANEL_REMOVED"), src.indexOf("const PANEL_REMOVED") + 6000);
   const under = (id) => { for (let i = o.indexOf(id); i >= 0; i--) if (o[i] && o[i].t) return o[i].t; return ""; };
   const ids = ["foreign_bases_open", "foreign_bases_closed", "election_vote_buying", "election_intimidation", "election_violence", "election_irregularities",
-               "illicit_flows_official", "water_stress_now", "water_stress_2050", "drought_risk", "paddd_events", "paddd_areas", "highseas_companies"];
+               "illicit_flows_official", "water_stress_now", "water_stress_2050", "drought_risk", "paddd_events", "paddd_areas", "highseas_companies", "wjp_police_corruption"];
   check("each new row is defined once, filed once, and not among the removed", ids.every((id) => (src.match(new RegExp(`\\{ id: "${id}"`, "g")) || []).length === 1 &&
         o.filter((x) => x === id).length === 1 && !removed.includes(`"${id}"`)));
   check("each is filed by subject", under("foreign_bases_open") === "Bases, airfields, ports and ranges" && under("election_vote_buying") === "Bought, intimidated and rigged elections" &&
-        under("illicit_flows_official") === "Banks and monetary power" && under("water_stress_now") === "Water scarcity" && under("paddd_areas") === "Protected areas" && under("highseas_companies") === "Wild-caught fish");
+        under("illicit_flows_official") === "Banks and monetary power" && under("water_stress_now") === "Water scarcity" && under("paddd_areas") === "Protected areas" && under("highseas_companies") === "Wild-caught fish" && under("wjp_police_corruption") === "Law enforcement");
   check("no heading carries the source's name", o.filter((x) => x && x.t).every((x) => !/V-Dem|Aqueduct|World BEYOND War|PADDD/i.test(x.t)));
   check("the election rows shade darker the worse the answer, on V-Dem's own 0 to 4 scale",
         ["votbuy", "intim", "peace", "irreg"].every((f) => src.includes(`culprits-tiles-more/main/elections/vdem.json", field: "${f}" }, linear: [0, 4], reverse: true`)));
+  check("the high seas companies are points sized by hours, not country shading", /id: "highseas_companies"[^\n]*route: "geojsonlive"/.test(src) && /companies_points\.geojson" \}\], nameFrom: \["name"\], sizeBy: "hours"/.test(src));
   check("the bases are read from the map's own copy, open and closed apart", /military\/foreign_bases_open\.geojson/.test(src) && /military\/foreign_bases_closed\.geojson/.test(src));
   check("each is labelled by kind, linked to its source and marked as a copy", ids.every((id) => new RegExp(`\\b${id}: \\["(human|insentient|animal)", "(up|down)stream"\\]`).test(src) &&
         new RegExp(`\\n  ${id}: "https://`).test(src) && new RegExp(`\\n  ${id}: "(Copied|A fixed release)`).test(src)));
