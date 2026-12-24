@@ -5,6 +5,22 @@ touches.
 
 ---
 
+## Round 227 (23 December)
+
+Needs round 226. No tiles patch. app.js?v=1015.
+
+- Found while checking round 226: culprits-tiles-more's Pages site last
+  published on 10 December. Every deploy since has failed with "total size
+  is less than 10GB": the checkout is 11 GB (tiles 4.2, nonhuman 1.2,
+  skytruth 1.1, cerulean_archive 1.1). So every copy that repo renews has
+  been frozen on the map since then, and nothing new in it is served.
+- The six files round 226's rows read (foreign bases, V-Dem elections,
+  illicit flows, Aqueduct countries, high seas companies) are read from
+  raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/
+  until the site publishes again. The two PADDD rows read files the site
+  already had.
+- Owner to decide how to get under 10 GB (the owner's list).
+
 ## Round 226 (23 December)
 
 Pushed straight to main. Tiles: culprits-tiles-more commits 0f94c99 and

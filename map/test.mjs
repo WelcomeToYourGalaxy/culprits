@@ -7957,7 +7957,7 @@ console.log("\nmore layers (asked 23 December): foreign bases, bought and rigged
         under("illicit_flows_official") === "Banks and monetary power" && under("water_stress_now") === "Water scarcity" && under("paddd_areas") === "Protected areas" && under("highseas_companies") === "Wild-caught fish");
   check("no heading carries the source's name", o.filter((x) => x && x.t).every((x) => !/V-Dem|Aqueduct|World BEYOND War|PADDD/i.test(x.t)));
   check("the election rows shade darker the worse the answer, on V-Dem's own 0 to 4 scale",
-        ["votbuy", "intim", "peace", "irreg"].every((f) => src.includes(`culprits-tiles-more/elections/vdem.json", field: "${f}" }, linear: [0, 4], reverse: true`)));
+        ["votbuy", "intim", "peace", "irreg"].every((f) => src.includes(`culprits-tiles-more/main/elections/vdem.json", field: "${f}" }, linear: [0, 4], reverse: true`)));
   check("the bases are read from the map's own copy, open and closed apart", /military\/foreign_bases_open\.geojson/.test(src) && /military\/foreign_bases_closed\.geojson/.test(src));
   check("each is labelled by kind, linked to its source and marked as a copy", ids.every((id) => new RegExp(`\\b${id}: \\["(human|insentient|animal)", "(up|down)stream"\\]`).test(src) &&
         new RegExp(`\\n  ${id}: "https://`).test(src) && new RegExp(`\\n  ${id}: "(Copied|A fixed release)`).test(src)));
