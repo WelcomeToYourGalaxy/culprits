@@ -1,6 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="tiles-route">
+// Finds which site holds each file of culprits-tiles-more's map data (24
+// December). The data is spread over several GitHub Pages sites so none
+// reaches GitHub's 10 GB limit; shards.json, on culprits-tiles-more's own
+// site, says which site holds each folder. Every address below stays as it
+// is written: requests are sent to the right site as they are made.
+(function () {
+  var HOME = "https://welcometoyourgalaxy.github.io/culprits-tiles-more/";
+  var RAW = "https://raw.githubusercontent.com/WelcomeToYourGalaxy/culprits-tiles-more/main/";
+  var units = null, sites = null;
+  var ready = fetch(HOME + "shards.json", { cache: "no-cache" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { units = (j && j.units) || {}; sites = (j && j.sites) || {}; })
+    .catch(function () { units = {}; sites = {}; });
+  function where(u) {
+    if (typeof u !== "string" || !units) return u;
+    var rest = u.indexOf(HOME) === 0 ? u.slice(HOME.length) : u.indexOf(RAW) === 0 ? u.slice(RAW.length) : null;
+    if (rest === null) return u;
+    var path = rest.split(/[?#]/)[0], best = "", site = null;
+    for (var k in units) if ((path === k || path.indexOf(k + "/") === 0) && k.length > best.length) { best = k; site = units[k]; }
+    var base = site && sites[site] && sites[site].base;
+    // Before the data is spread (no list yet) an address is left as written.
+    return base ? base + rest : (Object.keys(units).length && u.indexOf(RAW) === 0 ? HOME + rest : u);
+  }
+  window.tilesUrl = where;
+  window.tilesReady = ready;
+  var mine = function (u) { return typeof u === "string" && (u.indexOf(HOME) === 0 || u.indexOf(RAW) === 0); };
+  var realFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var u = typeof input === "string" ? input : input && input.url;
+    if (!mine(u) || /shards\.json$/.test(u)) return realFetch(input, init);
+    return ready.then(function () {
+      return realFetch(typeof input === "string" ? where(input) : new Request(where(input.url), input), init);
+    });
+  };
+  var open = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (m, u) {
+    var a = Array.prototype.slice.call(arguments); a[1] = where(String(u)); return open.apply(this, a);
+  };
+  try {
+    var img = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+    Object.defineProperty(HTMLImageElement.prototype, "src", { configurable: true, enumerable: img.enumerable,
+      get: function () { return img.get.call(this); }, set: function (v) { img.set.call(this, where(String(v))); } });
+  } catch (e) { /* older browsers: images keep the address as written */ }
+  // MapLibre fetches some files itself; it is given the right site as well.
+  var lib;
+  try {
+    Object.defineProperty(window, "maplibregl", { configurable: true, get: function () { return lib; }, set: function (v) {
+      lib = v;
+      try {
+        var Base = v.Map;
+        var Routed = function (o) {
+          o = o || {};
+          var t = o.transformRequest;
+          o.transformRequest = function (url, kind) {
+            var r = t ? t(url, kind) : null;
+            var out = {}; for (var k in (r || {})) out[k] = r[k];
+            out.url = where((r && r.url) || url);
+            return out;
+          };
+          return Reflect.construct(Base, [o], new.target || Routed);
+        };
+        Routed.prototype = Base.prototype;
+        Object.setPrototypeOf(Routed, Base);
+        v.Map = Routed;
+      } catch (e) { /* MapLibre's own requests keep the address as written */ }
+    } });
+  } catch (e) {}
+})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Culprits — compilation map</title>

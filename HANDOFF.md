@@ -5,6 +5,38 @@ touches.
 
 ---
 
+## Round 229 (24 December)
+
+Needs round 228. Tiles: .github/publish.py and .github/workflows/publish.yml.
+
+- Owner chose GitHub only for the permanent fix to the 10 GB Pages limit.
+- culprits-tiles-more's data is published across several Pages sites by the
+  new publish workflow (after every refresh, daily at 09:43 UTC, and by
+  hand): the home site (this repository, from its "site" branch) and
+  culprits-tiles-shard-1, -2, ..., each under 8.5 GB. Units are top folders,
+  or each item of a folder over 3 GB; a unit stays where it is unless its
+  site passes 8.5 GB, when the site's largest unit moves to the site with
+  most room; a new shard repository is made only when none has room. Only
+  changed files are sent, in pushes of at most 1.5 GB. A shard whose history
+  passes 2.5 times its data gets a fresh copy.
+- shards.json at the home site's root names the site of each unit. Every map
+  that reads culprits-tiles-more (map/index.html and eight standalone maps in
+  the maps repo) carries a script id="tiles-route" at the top of <head> that
+  reads it and routes fetch, XMLHttpRequest, image src and MapLibre's own
+  requests (transformRequest, by wrapping maplibregl.Map) to the right site.
+  Addresses in the code stay as written, including the raw.githubusercontent
+  stopgaps of rounds 227-228, which route to Pages once the list exists.
+  A new map that reads culprits-tiles-more needs the same script.
+- Needs the secret SHARD_TOKEN (fine-grained, organisation
+  WelcomeToYourGalaxy, all repositories, Administration, Contents and Pages
+  read and write). Until it exists the publish run stops at once and nothing
+  changes.
+- Tested on a fake dataset against local stand-in repositories (first
+  publish, changes, removals, a site over its limit, a run with no changes)
+  and in headless Chrome (Culprits and the military map with the script).
+- A leftover branch wf-test in culprits-tiles-more (a permissions test;
+  this chat could not delete it) can be deleted.
+
 ## Round 228 (24 December)
 
 Needs round 227. Tiles: culprits-tiles-more 436e5a3. app.js?v=1018.

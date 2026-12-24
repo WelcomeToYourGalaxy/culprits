@@ -7965,5 +7965,14 @@ console.log("\nmore layers (asked 23 December): foreign bases, bought and rigged
   check("V-Dem's nine scores are back in the menu", ["vdem_liberal", "vdem_regime"].every((id) => o.includes(id) && under(id) === "How democratic each country is"));
   check("no title has code names or underscores", ids.every((id) => { const m = src.match(new RegExp(`\\{ id: "${id}", name: "([^"]*)"`)); return m && !/_/.test(m[1]) && /\([^)]+\)$/.test(m[1]); }));
 }
+console.log("\nthe tiles data spread over several sites (24 December)");
+{
+  const html = fs.readFileSync(path.join(HERE, "index.html"), "utf8");
+  const at = html.indexOf('id="tiles-route"');
+  check("the lookup comes before every other script", at > 0 && html.indexOf("<script") === html.lastIndexOf("<script", at));
+  check("it reads shards.json from culprits-tiles-more's own site and routes fetch, XHR, images and MapLibre",
+        /culprits-tiles-more\/"[\s\S]*shards\.json/.test(html) && /window\.fetch = /.test(html) && /XMLHttpRequest\.prototype\.open = /.test(html) &&
+        /HTMLImageElement\.prototype, "src"/.test(html) && /defineProperty\(window, "maplibregl"/.test(html));
+}
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);
