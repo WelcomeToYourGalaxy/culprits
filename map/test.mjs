@@ -7996,13 +7996,13 @@ console.log("\nround 231 (24 December): wildlife seized, water by province, plas
   const removed = src.slice(src.indexOf("const PANEL_REMOVED"), src.indexOf("const PANEL_REMOVED") + 6000);
   const under = (id) => { for (let i = o.indexOf(id); i >= 0; i--) if (o[i] && o[i].t) return o[i].t; return ""; };
   const ids = ["wildlife_rosewood", "wildlife_ivory", "wildlife_rhino", "wildlife_seahorse", "wildlife_orchids", "water_provinces_now", "water_provinces_ahead",
-               "plastic_mulch_nechina", "greenhouses_tong", "greenhouses_pcg10", "landmark_pressure"];
+               "plastic_mulch_nechina", "greenhouses_tong", "greenhouses_pcg10", "greenhouses_reference", "landmark_pressure"];
   check("each new row is defined once, filed once, not among the removed, labelled, linked and marked as a copy", ids.every((id) =>
         (src.match(new RegExp(`\\{ id: "${id}"`, "g")) || []).length === 1 && o.filter((x) => x === id).length === 1 && !removed.includes(`"${id}"`) &&
         new RegExp(`\\b${id}: \\["(human|insentient|animal)", "(up|down)stream"\\]`).test(src) && new RegExp(`\\n  ${id}: "https://`).test(src) &&
         new RegExp(`\\n  ${id}: "(Copied|A fixed release|Built by)`).test(src)));
   check("each is filed by subject", ids.slice(0, 5).every((id) => under(id) === "Wildlife and timber crime") && under("water_provinces_now") === "Water scarcity" &&
-        ["plastic_mulch_nechina", "greenhouses_tong", "greenhouses_pcg10"].every((id) => under(id) === "On farmland") && under("landmark_pressure") === "Industrial development threatening their lands");
+        ["plastic_mulch_nechina", "greenhouses_tong", "greenhouses_pcg10", "greenhouses_reference"].every((id) => under(id) === "On farmland") && under("landmark_pressure") === "Industrial development threatening their lands");
   check("the wildlife rows say every country shows its region's figure", (src.match(/every country in a region shows the region's total \(UNODC\)/g) || []).length === 5);
   check("the overlay says it is the map's own, not the authors' result", /This map's own overlay, not the authors' result/.test(src) && /by Kennedy, Fariss et al.'s method\)", unit: "lands"/.test(src));
   check("the picture rows read their year and file lists from their builds", ["plastic_mulch_ne_china/choices.json", "greenhouses/tong.choices.json", "greenhouses/pcg10.choices.json"].every((f) => src.includes(`culprits-tiles-more/shapes/${f}"`)));

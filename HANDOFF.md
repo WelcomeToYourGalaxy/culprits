@@ -7,7 +7,7 @@ touches.
 
 ## Round 231 (24 December, evening)
 
-Needs round 230. app.js?v=1021. Asked 24 December: yes to the remaining
+Needs round 230. app.js?v=1022. Asked 24 December: yes to the remaining
 worth-adding items, the LandMark overlay, the Northeast China mulch, the
 greenhouse maps and UNODC wildlife seizures; and a handoff.
 
@@ -33,6 +33,9 @@ greenhouse maps and UNODC wildlife seizures; and a handoff.
   (scripts/greenhouses_tong.py, scripts/greenhouses_pcg10.py,
   lib/greenhouses.py, lib/masktiles.py). Global-PCG-10 unpacks to ~200 GB, so
   tiles are read one at a time from the zip.
+- Greenhouses outlined by hand in five regions (Aguilar et al. 2026 review,
+  Zenodo 19487196, CC BY 4.0): scripts/greenhouses_reference.py,
+  shapes/greenhouses/reference.pmtiles; row greenhouses_reference.
 - The LandMark overlay (the map's own, labelled so): 352,884 LandMark lands
   (via GFW's query API, simplified to ~200 m) on Oakleaf et al.'s 13 DPI class
   maps; classes 5-6 = high pressure, as Kennedy, Fariss et al. Urban index and
