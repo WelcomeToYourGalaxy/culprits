@@ -40,7 +40,13 @@ greenhouse maps and UNODC wildlife seizures; and a handoff.
   (via GFW's query API, simplified to ~200 m) on Oakleaf et al.'s 13 DPI class
   maps; classes 5-6 = high pressure, as Kennedy, Fariss et al. Urban index and
   threat score not included. scripts/landmark_pressure.py ->
-  indigenous/landmark_pressure.pmtiles.
+  indigenous/landmark_pressure.pmtiles. Built 25 December 08:07 UTC: 352,882
+  lands, zoom 9, 49 MB; 2 lands sent as fields only kept in
+  indigenous/landmark_pressure_no_outline.json. Squares carry key fields and
+  the measures (every field came to 861 MB).
+- Greenhouses: one 160-minute job was too slow for Tong (stopped at 1,904 of
+  2,673 tiles), so both maps build in four parts (greenhouses_*_1 to _4); the
+  whole-map scripts only write the chip listing every part. Both live.
 - New helpers: scripts/lib/buildtools.py (tippecanoe/GDAL install, download,
   tile under 95 MB), scripts/lib/masktiles.py (class rasters to PNG squares).
 - Still not possible: GCB and PEI (QoG refuses GitHub; run qog_gcb_pei.py
