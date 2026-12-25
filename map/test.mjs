@@ -4061,7 +4061,7 @@ AAAAAAAAAAAA AAAAAAAAAAAAAAAA | NNNN |    A    | YYYY-MM-DD HH:MM | EEEEEEEE | N
         !at("Soy traded under zero deforestation commitments (%) \u2014 Paraguay (Trase) X").some((x) => x.startsWith(N2O)));
   check("fertilizer is under Climate only", same("Fertilizer use x", [N2O + " > Emissions"]) && !/\{ h: 5, t: "Farm inputs" \}/.test(src));
   check("Aqueduct's layers are under Water scarcity (round 93b: the farmland one is the map's own copy)", same("Water risk for crops, baseline 2020 (WRI Aqueduct) aqueduct_crop_baseline_2020", [lib.CATALOGUE_TAKEN_OUT]) &&
-        /\{ h: 3, t: "Water scarcity" \}, "jrc_water", "water_stress_now", "water_stress_2050", "drought_risk", "aqueduct_proj",/.test(src) &&   // round 123b: the farmland one out; 23 December: Aqueduct 4.0's country scores first
+        /\{ h: 3, t: "Water scarcity" \}, "jrc_water", "water_stress_now", "water_stress_2050", "drought_risk", "water_provinces_now", "water_provinces_ahead", "aqueduct_proj",/.test(src) &&   // round 123b: the farmland one out; 23 December: Aqueduct 4.0's country scores first
         /\{ h: 3, t: "Water scarcity" \}/.test(src));
   check("plantation rows for Indonesia and its neighbours are one row with sublayers; worldwide ones stay beside it",
         same("Established plantations \u2014 Merauke plantation_established_merauke", [lib.IN(lib.AG + " > Plantations", "idnplant")]) &&   // round 145b: Plantations its own heading
@@ -7957,7 +7957,7 @@ console.log("\nmore layers (asked 23 December): foreign bases, bought and rigged
         under("illicit_flows_official") === "Banks and monetary power" && under("water_stress_now") === "Water scarcity" && under("paddd_areas") === "Protected areas" && under("highseas_companies") === "Wild-caught fish" && under("wjp_police_corruption") === "Law enforcement");
   check("no heading carries the source's name", o.filter((x) => x && x.t).every((x) => !/V-Dem|Aqueduct|World BEYOND War|PADDD/i.test(x.t)));
   check("the election rows shade darker the worse the answer, on V-Dem's own 0 to 4 scale",
-        ["votbuy", "intim", "peace", "irreg"].every((f) => src.includes(`culprits-tiles-more/main/elections/vdem.json", field: "${f}" }, linear: [0, 4], reverse: true`)));
+        ["votbuy", "intim", "peace", "irreg"].every((f) => src.includes(`culprits-tiles-more/elections/vdem.json", field: "${f}" }, linear: [0, 4], reverse: true`)));
   check("the high seas companies are points sized by hours, not country shading", /id: "highseas_companies"[^\n]*route: "geojsonlive"/.test(src) && /companies_points\.geojson" \}\], nameFrom: \["name"\], sizeBy: "hours"/.test(src));
   check("the bases are read from the map's own copy, open and closed apart", /military\/foreign_bases_open\.geojson/.test(src) && /military\/foreign_bases_closed\.geojson/.test(src));
   check("each is labelled by kind, linked to its source and marked as a copy", ids.every((id) => new RegExp(`\\b${id}: \\["(human|insentient|animal)", "(up|down)stream"\\]`).test(src) &&
@@ -7988,6 +7988,25 @@ console.log("\nround 230 (24 December): substitutes for the blocked sources, Ind
   const b = JSON.parse(fs.readFileSync(path.join(HERE, "data", "boundaries.geojson"), "utf8"));
   check("Kosovo has a code on the country shapes, and other spellings of it are read as that code",
         b.features.some((f) => f.properties.name === "Kosovo" && f.properties.iso3 === "XKX") && /const KOSOVO_CODES = new Set\(\["KOS", "XKO", "RKS", "XK"\]\)/.test(src));
+}
+console.log("\nround 231 (24 December): wildlife seized, water by province, plastic on farmland, greenhouses, the LandMark overlay");
+{
+  const src = fs.readFileSync(path.join(HERE, "app.js"), "utf8");
+  const o = new Function(src.slice(src.indexOf("const PANEL_ORDER = ["), src.indexOf("const PANEL_REMOVED")) + "; return PANEL_ORDER;")();
+  const removed = src.slice(src.indexOf("const PANEL_REMOVED"), src.indexOf("const PANEL_REMOVED") + 6000);
+  const under = (id) => { for (let i = o.indexOf(id); i >= 0; i--) if (o[i] && o[i].t) return o[i].t; return ""; };
+  const ids = ["wildlife_rosewood", "wildlife_ivory", "wildlife_rhino", "wildlife_seahorse", "wildlife_orchids", "water_provinces_now", "water_provinces_ahead",
+               "plastic_mulch_nechina", "greenhouses_tong", "greenhouses_pcg10", "landmark_pressure"];
+  check("each new row is defined once, filed once, not among the removed, labelled, linked and marked as a copy", ids.every((id) =>
+        (src.match(new RegExp(`\\{ id: "${id}"`, "g")) || []).length === 1 && o.filter((x) => x === id).length === 1 && !removed.includes(`"${id}"`) &&
+        new RegExp(`\\b${id}: \\["(human|insentient|animal)", "(up|down)stream"\\]`).test(src) && new RegExp(`\\n  ${id}: "https://`).test(src) &&
+        new RegExp(`\\n  ${id}: "(Copied|A fixed release|Built by)`).test(src)));
+  check("each is filed by subject", ids.slice(0, 5).every((id) => under(id) === "Wildlife and timber crime") && under("water_provinces_now") === "Water scarcity" &&
+        ["plastic_mulch_nechina", "greenhouses_tong", "greenhouses_pcg10"].every((id) => under(id) === "On farmland") && under("landmark_pressure") === "Industrial development threatening their lands");
+  check("the wildlife rows say every country shows its region's figure", (src.match(/every country in a region shows the region's total \(UNODC\)/g) || []).length === 5);
+  check("the overlay says it is the map's own, not the authors' result", /This map's own overlay, not the authors' result/.test(src) && /by Kennedy, Fariss et al.'s method\)", unit: "lands"/.test(src));
+  check("the picture rows read their year and file lists from their builds", ["plastic_mulch_ne_china/choices.json", "greenhouses/tong.choices.json", "greenhouses/pcg10.choices.json"].every((f) => src.includes(`culprits-tiles-more/shapes/${f}"`)));
+  check("no row reads culprits-tiles-more straight from GitHub's raw files any more", !/raw\.githubusercontent\.com\/WelcomeToYourGalaxy\/culprits-tiles-more/.test(src));
 }
 console.log("\nthe tiles data spread over several sites (24 December)");
 {

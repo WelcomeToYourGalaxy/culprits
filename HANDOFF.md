@@ -5,6 +5,46 @@ touches.
 
 ---
 
+## Round 231 (24 December, evening)
+
+Needs round 230. app.js?v=1021. Asked 24 December: yes to the remaining
+worth-adding items, the LandMark overlay, the Northeast China mulch, the
+greenhouse maps and UNODC wildlife seizures; and a handoff.
+
+- Publishing works: SHARD_TOKEN set; runs 51554042877 and later published
+  10.8 GB over two sites (home 8.3 GB; culprits-tiles-shard-1 2.4 GB holding
+  nonhuman/ and skytruth/). Every raw.githubusercontent.com link in app.js
+  now reads the published site (shards.json routes them).
+- Wildlife seized, 2015-2021 (UNODC data_wildlife_trafficking.xlsx): UNODC
+  publishes UN regions only, so five country rows (rosewood, ivory, rhino
+  horn, dried seahorse, live orchids) give each country its region's total,
+  labelled so. scripts/unodc_wildlife.py, monthly; regions from the UN's M49
+  page.
+- Water stress, drought and river flood risk by province, now and 2030/2050/
+  2080 (Aqueduct 4.0 province rankings, 3,297 provinces, all drawn): outlines
+  are WRI's own baseline_annual pieces joined by gid_1 (GADM itself not
+  redistributed). Two pmchoose rows. scripts/aqueduct_provinces.py, once;
+  water/aqueduct40_provinces.pmtiles (zoom 8, 80 MB).
+- Plastic mulch, Northeast China 1985-2025 (PMF-NEChina-40D): picture squares
+  per year, chips from shapes/plastic_mulch_ne_china/choices.json.
+  scripts/plastic_mulch_ne_china.py (Figshare states no licence).
+- Greenhouses worldwide: Tong et al. 2024 (3 m, 2019) and Global-PCG-10 (10 m,
+  2020), picture squares to zoom 13, built on GitHub
+  (scripts/greenhouses_tong.py, scripts/greenhouses_pcg10.py,
+  lib/greenhouses.py, lib/masktiles.py). Global-PCG-10 unpacks to ~200 GB, so
+  tiles are read one at a time from the zip.
+- The LandMark overlay (the map's own, labelled so): 352,884 LandMark lands
+  (via GFW's query API, simplified to ~200 m) on Oakleaf et al.'s 13 DPI class
+  maps; classes 5-6 = high pressure, as Kennedy, Fariss et al. Urban index and
+  threat score not included. scripts/landmark_pressure.py ->
+  indigenous/landmark_pressure.pmtiles.
+- New helpers: scripts/lib/buildtools.py (tippecanoe/GDAL install, download,
+  tile under 95 MB), scripts/lib/masktiles.py (class rasters to PNG squares).
+- Still not possible: GCB and PEI (QoG refuses GitHub; run qog_gcb_pei.py
+  --file with a hand-downloaded CSV); UNODC country wildlife seizures (not
+  public); Kennedy's own land map (withheld).
+- Tests: 2031 passed, wire 108.
+
 ## Round 230 (24 December)
 
 Needs round 229. app.js?v=1020. Asked 24 December: build the substitutes
