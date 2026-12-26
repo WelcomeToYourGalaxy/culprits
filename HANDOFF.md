@@ -5,6 +5,52 @@ touches.
 
 ---
 
+## Round 232 (25 December)
+
+Needs round 231. app.js?v=1024. Tests 2039, wire 108. Asked 25 December:
+what the "two lands without outlines" were; whether anything more local
+than UNODC's regional seizures exists; then "yes to all and all additional
+sources", with the owner's hand-downloaded qog_std_ts_jan26.csv attached.
+
+- Barometer and electoral integrity built from the owner's copy (tiles
+  police/gcb.json 125 countries, elections/pei.json 169). The jan26 time
+  series carries the Barometer's 2003-2013 editions only: gcb_ppol (police,
+  1 to 5) and gcb_bpol (bribe to police). gcb_pcpolmost is not in it, so
+  gcb_police_corrupt now shades gcb_ppol, linear 1 to 5, retitled. QoG's
+  cross-section file (qog_std_cs_jan26.csv) may carry the 2015-17 question;
+  the server answered 403 here. qog_gcb_pei.py keeps a good build when the
+  server refuses again.
+- UNODC "Crimes that affect the environment" (data.unodc.org/datareport/
+  econ-environ; counts and rates, 85 countries, 2014-2023): four country
+  rows shading the rate. env_crime_wildlife under Wildlife and timber crime;
+  env_crime_resources, _pollution, _waste under Environmental crime.
+  scripts/unodc_env_crimes.py, weekly.
+- LEMIS (Zenodo 3565869, CC BY 4.0): 53,030 seized records, 36,799
+  shipments. lemis_seized_ports (64 ports, geojsonlive, sized),
+  lemis_seized_origin, lemis_seized_from. Ports geocoded once by name
+  (nonhuman/lemis_ports_placed.json); regions 1-7 and unknowns in
+  nonhuman/lemis_seized_unplaced.json. us_co and foreign_co (importer and
+  sender names, many private people) are NOT copied; the owner has been
+  told and can decide. scripts/lemis_seizures.py, once.
+- CITES Trade Database 2026.1 (trade.cites.org/en/cites_trade/download_db,
+  486 MB): 232,208 source-"I" records. Three country rows (importer,
+  exporter, origin), each saying these are not a count of seizures.
+  scripts/cites_confiscated.py, monthly check, rebuilds on a new version.
+- The two lands without outlines were China's Indicative Collective Rural
+  Land, grassland (gfw_fid 352827, 268 Mha) and cropland (352884, 138 Mha):
+  about 680,000 and 760,000 corners, too large for one answer. GFW answers
+  ST_Intersection with a 2.5 degree square in under a second, so
+  landmark_pressure.py now reads such lands square by square and joins them
+  (REV = 2 rebuilds once). Rebuild started as refresh run 51895807900.
+  CHECK: indigenous/landmark_pressure.build.json should say rev 2,
+  without_outline 0, and the size and zoom it ended at.
+- Looked at and not built: the CITES Illegal Trade Database (governments
+  only); C4ADS Wildlife Seizure Dashboard (no reuse terms stated; its data
+  sits behind its own API); UNODC SDG 15.7.1 (not in UNODC's SDG file).
+  TRAFFIC and EIA are still waiting on replies.
+
+---
+
 ## Round 231 (24 December, evening)
 
 Needs round 230. app.js?v=1023. Asked 24 December: yes to the remaining

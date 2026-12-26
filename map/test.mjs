@@ -8008,6 +8008,28 @@ console.log("\nround 231 (24 December): wildlife seized, water by province, plas
   check("the picture rows read their year and file lists from their builds", ["plastic_mulch_ne_china/choices.json", "greenhouses/tong.choices.json", "greenhouses/pcg10.choices.json"].every((f) => src.includes(`culprits-tiles-more/shapes/${f}"`)));
   check("no row reads culprits-tiles-more straight from GitHub's raw files any more", !/raw\.githubusercontent\.com\/WelcomeToYourGalaxy\/culprits-tiles-more/.test(src));
 }
+console.log("\nround 232 (25 December): seizures and offences below the world region; the Barometer from the release that came");
+{
+  const src = fs.readFileSync(path.join(HERE, "app.js"), "utf8");
+  const o = new Function(src.slice(src.indexOf("const PANEL_ORDER = ["), src.indexOf("const PANEL_REMOVED")) + "; return PANEL_ORDER;")();
+  const removed = src.slice(src.indexOf("const PANEL_REMOVED"), src.indexOf("const PANEL_REMOVED") + 6000);
+  const under = (id) => { for (let i = o.indexOf(id); i >= 0; i--) if (o[i] && o[i].t) return o[i].t; return ""; };
+  const ids = ["env_crime_wildlife", "env_crime_resources", "env_crime_pollution", "env_crime_waste", "lemis_seized_ports", "lemis_seized_origin", "lemis_seized_from",
+               "cites_confiscated_importer", "cites_confiscated_exporter", "cites_confiscated_origin"];
+  check("each new row is defined once, filed once, not among the removed, labelled, linked and marked as a copy", ids.every((id) =>
+        (src.match(new RegExp(`\\{ id: "${id}"`, "g")) || []).length === 1 && o.filter((x) => x === id).length === 1 && !removed.includes(`"${id}"`) &&
+        new RegExp(`\\b${id}: \\["(human|insentient|animal)", "(up|down)stream"\\]`).test(src) && new RegExp(`\\n  ${id}: "https://`).test(src) &&
+        new RegExp(`\\n  ${id}: "(Copied|A fixed release|Built by)`).test(src)));
+  check("each is filed by subject", ids.filter((id) => !/^env_crime_(resources|pollution|waste)$/.test(id)).every((id) => under(id) === "Wildlife and timber crime") &&
+        ["env_crime_resources", "env_crime_pollution", "env_crime_waste"].every((id) => under(id) === "Environmental crime"));
+  check("no title has code names or underscores", ids.every((id) => { const m = src.match(new RegExp(`\\{ id: "${id}", name: "([^"]*)"`)); return m && !/_/.test(m[1]) && /\([^)]+\)$/.test(m[1]); }));
+  check("the offence rows say they are offences recorded, not seizures", (src.match(/Offences recorded, not seizures\./g) || []).length === 4);
+  check("the CITES rows say they are not a count of seizures", (src.match(/These are not a count of seizures\./g) || []).length === 3);
+  check("the ports are sized by their seized records, and people's names are left in the source", /lemis_seized_ports\.geojson" \}\], nameFrom: \["name"\], sizeBy: "records seized, 2000 to 2014"/.test(src) &&
+        /importers' and senders' names in LEMIS are not copied here/.test(src));
+  check("the Barometer row shades the 1 to 5 score the release carries", /police\/gcb\.json", field: "gcb_ppol" \}, linear: \[1, 5\]/.test(src) && !/field: "police_most_pct"/.test(src));
+  check("the overlay says the two largest lands are read square by square", /read from Global Forest Watch square by square/.test(src));
+}
 console.log("\nthe tiles data spread over several sites (24 December)");
 {
   const html = fs.readFileSync(path.join(HERE, "index.html"), "utf8");
