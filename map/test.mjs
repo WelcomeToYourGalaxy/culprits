@@ -8025,8 +8025,8 @@ console.log("\nround 232 (25 December): seizures and offences below the world re
   check("no title has code names or underscores", ids.every((id) => { const m = src.match(new RegExp(`\\{ id: "${id}", name: "([^"]*)"`)); return m && !/_/.test(m[1]) && /\([^)]+\)$/.test(m[1]); }));
   check("the offence rows say they are offences recorded, not seizures", (src.match(/Offences recorded, not seizures\./g) || []).length === 4);
   check("the CITES rows say they are not a count of seizures", (src.match(/These are not a count of seizures\./g) || []).length === 3);
-  check("the ports are sized by their seized records, and people's names are left in the source", /lemis_seized_ports\.geojson" \}\], nameFrom: \["name"\], sizeBy: "records seized, 2000 to 2014"/.test(src) &&
-        /importers' and senders' names in LEMIS are not copied here/.test(src));
+  check("the ports are sized by their seized records; businesses are named, and names that may be private people are left in the source", /lemis_seized_ports\.geojson" \}\], nameFrom: \["name"\], sizeBy: "records seized, 2000 to 2014"/.test(src) &&
+        /where the name reads as a business or an institution/.test(src) && /may be private people, so those stay in the source and are not shown/.test(src));
   check("the Barometer row shades the 1 to 5 score the release carries", /police\/gcb\.json", field: "gcb_ppol" \}, linear: \[1, 5\]/.test(src) && !/field: "police_most_pct"/.test(src));
   check("the overlay says the two largest lands are read square by square", /read from Global Forest Watch square by square/.test(src));
 }

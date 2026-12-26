@@ -7,7 +7,7 @@ touches.
 
 ## Round 232 (25 December)
 
-Needs round 231. app.js?v=1024. Tests 2039, wire 108. Asked 25 December:
+Needs round 231. app.js?v=1025. Tests 2039, wire 108. Asked 25 December:
 what the "two lands without outlines" were; whether anything more local
 than UNODC's regional seizures exists; then "yes to all and all additional
 sources", with the owner's hand-downloaded qog_std_ts_jan26.csv attached.
@@ -29,9 +29,15 @@ sources", with the owner's hand-downloaded qog_std_ts_jan26.csv attached.
   shipments. lemis_seized_ports (64 ports, geojsonlive, sized),
   lemis_seized_origin, lemis_seized_from. Ports geocoded once by name
   (nonhuman/lemis_ports_placed.json); regions 1-7 and unknowns in
-  nonhuman/lemis_seized_unplaced.json. us_co and foreign_co (importer and
-  sender names, many private people) are NOT copied; the owner has been
-  told and can decide. scripts/lemis_seizures.py, once.
+  nonhuman/lemis_seized_unplaced.json. scripts/lemis_seizures.py, once.
+  Names (owner said yes, 25 December; v=1025): us_co and foreign_co are
+  shown only where the name reads as a business or institution (company
+  form or trade word; MARK in the script): 3,976 importers and 5,454
+  senders, top 20 in each port's box, all in
+  nonhuman/lemis_seized_parties.json. The Service withheld 4,054 / 3,573
+  under FOIA exemptions 6 and 7(C); names with no business mark (4,172 /
+  5,971 seized records) may be private people and are not shown. Counts
+  in lemis_seized_build.json.
 - CITES Trade Database 2026.1 (trade.cites.org/en/cites_trade/download_db,
   486 MB): 232,208 source-"I" records. Three country rows (importer,
   exporter, origin), each saying these are not a count of seizures.
