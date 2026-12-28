@@ -1,6 +1,6 @@
 {
  "abattoir_facilities": {
-  "validator": "84aa8c0a76b46faaabc57a9c4efac04b1ba33824"
+  "validator": "c6d4a41a780cfe9671496dcc85a7dec1912f7ac8"
  },
  "activist_courts": {
   "validator": null
@@ -99,7 +99,7 @@
   "validator": null
  },
  "land_matrix": {
-  "validator": "d5dd6b1c0e3b161e0d40f1fe839bcbd5ea8ccef8"
+  "validator": "87a163db507b4e665dbd1031c19ab4b7f105302d"
  },
  "leg_audit": {
   "validator": null
@@ -153,7 +153,7 @@
   "validator": null
  },
  "remains_records": {
-  "validator": "3b9244240ac64ec969aef8682e500faf24b04d86"
+  "validator": "a99b0e3c95788f526d988e9fed5942786180da3b"
  },
  "site_animal_fighting": {
   "validator": null
@@ -198,7 +198,7 @@
   "validator": null
  },
  "slavery_cases": {
-  "validator": "262373392e88c788425a9f39be15e20ed1da50a1"
+  "validator": "131f3ce1263ee99d99960cbed6190a11b4fa1167"
  },
  "slavery_determinations": {
   "validator": null
@@ -213,9 +213,9 @@
   "validator": "736fdd434607ba2eca075d07be5e1333dd48b713"
  },
  "slavery_ports": {
-  "validator": "72111326971af4aaa0f25600a7d827cebb7bcc7b"
+  "validator": "ff84ccb33eacd0ab39b6147b6990be48446d4e62"
  },
  "slavery_sites": {
-  "validator": "d44038db7ad297391abe91cd956f2d0f97689bfb"
+  "validator": "8fd86a364f94245f4c18d29d819ce3384e23ea7b"
  }
 }
