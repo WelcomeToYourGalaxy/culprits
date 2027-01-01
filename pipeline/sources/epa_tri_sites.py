@@ -43,6 +43,7 @@ import requests
 
 UA = {"User-Agent": "welcometoyourgalaxy-atlas/1.0 (+https://welcometoyourgalaxy.com)"}
 BASE = "https://data.epa.gov/efservice/tri_facility"
+PROBE = f"{BASE}/COUNT/JSON"   # what probe.py asks for: the bare table answers 500
 PAGE = 10000          # Envirofacts' own default and maximum per request
 TIMEOUT = 180
 

@@ -5,6 +5,14 @@ touches.
 
 ---
 
+## Source check (1 January)
+
+The `discovery` check was red on main for six reasons. fertilizer_facilities and
+soy_organizations are now in sources.json. probe.py skips the shared helpers
+(files that start with an underscore), shows a source whose resolve() returns
+None as a known gap (bocc), and asks a source for its PROBE address when it
+names one (epa_tri_sites: EPA's bare table answers 500, the count does not).
+
 ## UFO note, second (1 January)
 
 app.js?v=1027. Note text only, on ufo_sightings. The next culprits-tiles-more
