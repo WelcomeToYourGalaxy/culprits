@@ -5,6 +5,14 @@ touches.
 
 ---
 
+## UFO note, second (1 January)
+
+app.js?v=1027. Note text only, on ufo_sightings. The next culprits-tiles-more
+change (branch ufo-places) checks every position against the town, state and
+country the record names: about 36,000 moved, about 90,000 that had none now have one,
+575,466 drawn in all. A town that is only the likeliest of several is marked
+`unsure` in the tiles. Merge that PR before this one. Tests 2039.
+
 ## UFO note (1 January)
 
 app.js?v=1026. Note text only, on ufo_sightings. culprits-tiles-more PR 1 corrects
