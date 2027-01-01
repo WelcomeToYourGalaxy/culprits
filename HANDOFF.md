@@ -8,8 +8,8 @@ touches.
 ## UFO note (1 January)
 
 app.js?v=1026. Note text only, on ufo_sightings. culprits-tiles-more PR 1 corrects
-positions that contradict the record's own place name: 4,159 moved to the town
-they name, 5,220 set in the wrong country no longer drawn. ufosint/pieces keeps
+positions that contradict the record's own place name: 4,217 moved to the town
+they name, 5,167 set in the wrong country no longer drawn. ufosint/pieces keeps
 UFOSINT's own coordinates. The list is ufosint/corrections.json in that repo and
 holds only for release v0.17.0. Merge that PR before this one.
 
