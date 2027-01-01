@@ -604,6 +604,42 @@
       }
     },
     {
+      "id": "fertilizer_facilities",
+      "name": "Fertilizer plants",
+      "mode": "bulk",
+      "auth": "none",
+      "cors": "yes",
+      "route": "pmtiles",
+      "bulk": "https://raw.githubusercontent.com/WelcomeToYourGalaxy/maps/main/fertilizer_facilities.html",
+      "licence": "Welcome to Your Galaxy's own compilation; unverified (the page states no source or licence for the rows)",
+      "licence_verified": false,
+      "access_verified": true,
+      "notes": "58 ammonia and urea plants from the Destruction page's fertiliser map (maps repo). Capacity is text in the source and is carried as written. Read by pipeline/sources/fertilizer_facilities.py.",
+      "layer": {
+        "kind": "point",
+        "value": null,
+        "unit": "plants"
+      }
+    },
+    {
+      "id": "soy_organizations",
+      "name": "Soy industry bodies",
+      "mode": "bulk",
+      "auth": "none",
+      "cors": "yes",
+      "route": "pmtiles",
+      "bulk": "https://raw.githubusercontent.com/WelcomeToYourGalaxy/maps/main/soy_organizations.html",
+      "licence": "Welcome to Your Galaxy's own compilation; unverified (the page states no source or licence for the rows)",
+      "licence_verified": false,
+      "access_verified": true,
+      "notes": "21 trade bodies, associations and standards organisations from the Destruction page's soy section (maps repo). They are not facilities, so the layer has no magnitude. Read by pipeline/sources/soy_organizations.py.",
+      "layer": {
+        "kind": "point",
+        "value": null,
+        "unit": "trade organisations"
+      }
+    },
+    {
       "id": "abattoir_facilities",
       "name": "Animal-use facilities (abattoir atlas)",
       "mode": "bulk",

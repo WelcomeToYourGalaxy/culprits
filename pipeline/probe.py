@@ -71,8 +71,19 @@ def probe(sid, do_fetch=False):
         print(f"{OK} resolved: {url}")
         print(f"       change signal: {(validator or 'none')[:40]}")
 
+        if url is None:
+            # resolve() returns None only for a gap the harvester documents
+            # itself (bocc). Shown, but not counted as a source gone stale.
+            print(f"{WARN} no address to check: a known gap, see the harvester's notes")
+            return True
+
+        # An API table too large to ask for whole names a small request instead.
+        small = getattr(mod, "PROBE", None)
         try:
-            head = requests.head(url, headers=UA, timeout=45, allow_redirects=True)
+            if small:
+                head = requests.get(small, headers=UA, timeout=45)
+            else:
+                head = requests.head(url, headers=UA, timeout=45, allow_redirects=True)
             size = head.headers.get("Content-Length")
             print(f"{OK if head.ok else BAD} URL responds {head.status_code}"
                   + (f", {int(size)/1e6:.1f} MB" if size else ""))
@@ -116,7 +127,7 @@ def main():
 
     ids = args.sources or sorted(
         p.stem for p in (ROOT / "pipeline" / "sources").glob("*.py")
-        if not p.stem.startswith("__")
+        if not p.stem.startswith("_")      # _repo_rows and _sitemap are shared helpers
     )
     results = {sid: probe(sid, args.fetch) for sid in ids}
 
